@@ -103,8 +103,12 @@ def responder(msg_text, number):
             send_message(number,
 "Você escolheu *Shopee*. 🛍️\n"
 "Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
-"*Para devolução:* O pacote deve estar bem fechado e com o código de barras visível (pode ser um print).\n\n"
-"*Para retirada:* Traga apenas o código PIN de 6 dígitos (pode ser enviado por qualquer pessoa).\n\n"
+"📦 *Para Devolução:*\n"
+"O pacote deve estar **bem fechado** e com o código de barras visível.\n"
+"Se você não puder vir pessoalmente, pode enviar o print do código de barras para qualquer pessoa conhecida trazer para nós.\n\n"
+"🛍️ *Para Retirada:*\n"
+"É necessário apresentar o **código PIN** de 6 dígitos.\n"
+"Assim como na devolução, se você não puder vir, pode enviar esse código para outra pessoa retirar o pacote para você.\n\n"
 "Como posso te ajudar?")
         elif texto == "2":
             estado_cliente[number] = "jt"
