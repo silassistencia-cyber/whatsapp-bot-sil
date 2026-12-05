@@ -25,33 +25,42 @@ def send_message(number, text):
 def menu_principal(number):
     estado_cliente[number] = "inicio"
     send_message(number, 
-"Olá! Seja bem-vindo à Sil Informática & Eletrônicos.\n"
+"Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
 "Como posso te ajudar hoje?\n\n"
-"1 - Assistência Técnica\n"
-"2 - Logística\n"
-"3 - Garantia estendida\n"
-"4 - Outros assuntos")
+"*1* - Assistência Técnica\n"
+"*2* - Logística\n"
+"*3* - Garantia estendida\n"
+"*4* - Outros assuntos\n\n"
+"👉 *Responda com o número da opção desejada.*")
 
 def submenu_assistencia(number):
     estado_cliente[number] = "assistencia"
     send_message(number,
-"Você escolheu *Assistência Técnica*.\n\n"
-"1 - Informática\n"
-"2 - Eletrônica")
+"Você escolheu *Assistência Técnica*. 🔧\n\n"
+"Qual tipo de assistência você precisa?\n\n"
+"*1* - Informática\n"
+"*2* - Eletrônica\n\n"
+"👉 *Responda com o número da opção desejada.*")
 
 def submenu_logistica(number):
     estado_cliente[number] = "logistica"
     send_message(number,
-"Você escolheu *Logística*.\n"
-"Atendemos coleta e despacho de encomendas (Shopee e J&T Express) de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Não há atendimento aos sábados.\n\n"
-"Como posso te ajudar com a sua encomenda ou entrega?\n\n"
-"1 - Shopee\n"
-"2 - J&T Express")
+"Você escolheu *Logística*. 📦\n\n"
+"Atendemos coleta e despacho de encomendas (Shopee e J&T Express).\n\n"
+"Qual transportadora você precisa?\n\n"
+"*1* - Shopee\n"
+"*2* - J&T Express\n\n"
+"👉 *Responda com o número da opção desejada.*")
 
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
     estado = estado_cliente.get(number, "inicio")
     
+    # Se o cliente digitar "menu" ou "voltar" em qualquer lugar, volta pro início
+    if texto in ["menu", "início", "inicio", "voltar"]:
+        menu_principal(number)
+        return
+
     if estado == "inicio":
         if texto == "1":
             submenu_assistencia(number)
@@ -60,68 +69,56 @@ def responder(msg_text, number):
         elif texto == "3":
             estado_cliente[number] = "garantia"
             send_message(number,
-"Olá! Você escolheu *Garantia estendida* na *Sil Informática & Eletrônicos*.\n"
-"Este canal é para tirar dúvidas sobre o atendimento e acompanhar a situação do produto em garantia pela seguradora.\n"
-"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
+"Você escolheu *Garantia estendida*. 🛡️\n"
+"Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
 "Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
         elif texto == "4":
             estado_cliente[number] = "outros"
             send_message(number,
-"Olá! Você escolheu *Outros assuntos* na *Sil Informática & Eletrônicos*.\n"
-"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
+"Você escolheu *Outros assuntos*. 💬\n"
 "Como posso te ajudar hoje? Pode me contar o que você precisa.")
         else:
-            # QUALQUER OUTRA COISA mostra o menu de boas-vindas
             menu_principal(number)
     
     elif estado == "assistencia":
         if texto == "1":
             estado_cliente[number] = "informatica"
             send_message(number,
-"Olá! Você escolheu *Informática* na Sil Informática & Eletrônicos.\n"
-"Nosso horário normal é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Aos sábados, atendimento somente com agendamento antecipado.\n\n"
+"Você escolheu *Informática*. 💻\n"
+"Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
+"Aos sábados, somente com agendamento.\n\n"
 "Qual equipamento ou serviço de informática você precisa?")
         elif texto == "2":
             estado_cliente[number] = "eletronica"
             send_message(number,
-"Olá! Escolheu *Eletrônica* na *Sil Informática & Eletrônicos*.\n"
-"O nosso horário normal é de segunda a sexta-feira, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Aos sábados, atendimento somente com agendamento antecipado.\n\n"
-"Qual equipamento ou serviço de eletrônica precisa?")
+"Você escolheu *Eletrônica*. ⚡\n"
+"Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
+"Aos sábados, somente com agendamento.\n\n"
+"Qual equipamento ou serviço de eletrônica você precisa?")
         else:
-            # Volta ao menu principal
-            menu_principal(number)
+            submenu_assistencia(number)
     
     elif estado == "logistica":
         if texto == "1":
             estado_cliente[number] = "shopee"
             send_message(number,
-"Você escolheu *Shopee* na Sil Informática & Eletrônicos.\n"
-"Nosso atendimento de logística é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Não há atendimento aos sábados.\n\n"
+"Você escolheu *Shopee*. 🛍️\n"
+"Nosso atendimento de logística é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
 "Como posso te ajudar com o envio ou retirada da Shopee?")
         elif texto == "2":
             estado_cliente[number] = "jt"
             send_message(number,
-"Olá! Você escolheu *J&T Express* na *Sil Informática & Eletrônicos*.\n"
-"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Não há atendimento aos sábados.\n\n"
+"Você escolheu *J&T Express*. 🚚\n"
+"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
 "Como posso ajudar com a sua encomenda?")
         else:
-            # Volta ao menu principal
-            menu_principal(number)
+            submenu_logistica(number)
     
     elif estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
-        # Cliente já escolheu uma opção final e está conversando
-        # Se digitar "menu" ou "voltar", volta ao início
-        if texto in ["menu", "início", "inicio", "voltar"]:
-            menu_principal(number)
-        else:
-            send_message(number,
+        send_message(number,
 "Recebido! ✅\n"
 "Em breve nossa equipe vai te responder.\n\n"
-"Se quiser voltar ao menu, digite *menu*.")
+"Se quiser voltar ao menu inicial, digite *menu*.")
 
 def buscar_novas_mensagens():
     global mensagens_processadas
