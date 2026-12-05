@@ -9,7 +9,6 @@ EVOLUTION_API_URL = "https://pool-evolution-api-001.cloud.pageup.dev.br"
 API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
-# Lista de IDs de mensagens já respondidas (em memória)
 mensagens_processadas = set()
 
 def send_message(number, text):
@@ -36,19 +35,15 @@ def responder(msg_text, number):
         send_message(number, "📍 Endereço:\nRua Exemplo, 123 - Centro")
 
 def buscar_novas_mensagens():
-    """Busca as últimas mensagens e responde as novas"""
     global mensagens_processadas
-    
     url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
     headers = {"apikey": API_KEY, "Content-Type": "application/json"}
     data = {"where": {}, "limit": 20}
-    
     try:
         response = requests.post(url, json=data, headers=headers, timeout=10)
         resultado = response.json()
-        
         mensagens = resultado.get("messages", {}).get("records", [])
-        
+        agora = time.time()
         for msg in mensagens:
             msg_id = msg.get("id")
             key = msg.get("key", {})
@@ -56,24 +51,18 @@ def buscar_novas_mensagens():
             msg_type = msg.get("messageType", "")
             message = msg.get("message", {})
             conversation = message.get("conversation", "")
-            
-            # Pega o número (remoteJidAlt tem o número real)
             remote_jid_alt = key.get("remoteJidAlt", "")
             number = remote_jid_alt.split("@")[0] if remote_jid_alt else ""
-            
-            # Filtra: só mensagens recebidas (fromMe=false), só texto (conversation), só se tem número
-            if not from_me and msg_type == "conversation" and conversation and number:
-                if msg_id not in mensagens_processadas:
+            ts = msg.get("messageTimestamp", 0)
+            if (not from_me) and msg_type == "conversation" and conversation and number:
+                if (agora - ts) < 90 and msg_id not in mensagens_processadas:
                     print(f"[NOVA MSG] De {number}: {conversation}")
                     responder(conversation, number)
                     mensagens_processadas.add(msg_id)
-                    print(f"[PROCESSADA] ID: {msg_id}")
-    
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
 def polling_loop():
-    """Loop de polling a cada 10 segundos"""
     print("[POLLING] Iniciado - buscando mensagens a cada 10 segundos")
     while True:
         try:
@@ -82,13 +71,10 @@ def polling_loop():
             print(f"[ERRO LOOP] {e}")
         time.sleep(10)
 
+threading.Thread(target=polling_loop, daemon=True).start()
+
 @app.route('/')
 def index():
-    # Inicia o polling na primeira requisição
-    if not threading.active_count() > 1:
-        thread = threading.Thread(target=polling_loop, daemon=True)
-        thread.start()
-        print("[INICIO] Thread de polling iniciada")
     return "Bot Sil Informática - Online (com Polling)"
 
 @app.route('/testar-api')
