@@ -70,13 +70,9 @@ def responder(msg_text, number):
 "Olá! Você escolheu *Outros assuntos* na *Sil Informática & Eletrônicos*.\n"
 "Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
 "Como posso te ajudar hoje? Pode me contar o que você precisa.")
-        elif texto in ["oi", "olá", "ola", "oie", "menu", "início", "inicio"]:
-            menu_principal(number)
         else:
-            send_message(number,
-"Desculpe, não entendi. 😊\n\n"
-"Digite:\n1 - Assistência Técnica\n2 - Logística\n3 - Garantia estendida\n4 - Outros assuntos\n\n"
-"Ou digite *menu* para ver as opções.")
+            # QUALQUER OUTRA COISA mostra o menu de boas-vindas
+            menu_principal(number)
     
     elif estado == "assistencia":
         if texto == "1":
@@ -94,7 +90,8 @@ def responder(msg_text, number):
 "Aos sábados, atendimento somente com agendamento antecipado.\n\n"
 "Qual equipamento ou serviço de eletrônica precisa?")
         else:
-            submenu_assistencia(number)
+            # Volta ao menu principal
+            menu_principal(number)
     
     elif estado == "logistica":
         if texto == "1":
@@ -112,9 +109,12 @@ def responder(msg_text, number):
 "Não há atendimento aos sábados.\n\n"
 "Como posso ajudar com a sua encomenda?")
         else:
-            submenu_logistica(number)
+            # Volta ao menu principal
+            menu_principal(number)
     
     elif estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
+        # Cliente já escolheu uma opção final e está conversando
+        # Se digitar "menu" ou "voltar", volta ao início
         if texto in ["menu", "início", "inicio", "voltar"]:
             menu_principal(number)
         else:
