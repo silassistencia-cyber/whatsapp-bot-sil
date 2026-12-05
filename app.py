@@ -46,10 +46,10 @@ def submenu_logistica(number):
     estado_cliente[number] = "logistica"
     send_message(number,
 "Você escolheu *Logística*. 📦\n\n"
-"Atendemos coleta e despacho de encomendas (Shopee e J&T Express).\n\n"
+"Atendemos coleta e despacho de encomendas.\n\n"
 "Qual transportadora você precisa?\n\n"
 "*1* - Shopee\n"
-"*2* - J&T Express\n\n"
+"*2* - J&T Express e TikTok\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
 def responder(msg_text, number):
@@ -115,9 +115,14 @@ def responder(msg_text, number):
         elif texto == "2":
             estado_cliente[number] = "jt"
             send_message(number,
-"Você escolheu *J&T Express*. 🚚\n"
+"Você escolheu *J&T Express e TikTok*. 🚚\n"
 "Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
-"Como posso ajudar com a sua encomenda?")
+"📱 *Para TikTok Shop:*\n"
+"Recebemos encomendas de vendedores.\n"
+"⚠️ *Horário de corte:* até às 16:00.\n\n"
+"🔄 *Para Devoluções:*\n"
+"Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
+"Como posso te ajudar?")
         else:
             submenu_logistica(number)
     
