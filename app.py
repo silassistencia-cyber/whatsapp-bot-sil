@@ -56,6 +56,7 @@ def responder(msg_text, number):
     texto = msg_text.lower().strip()
     estado = estado_cliente.get(number, "inicio")
     
+    # Se o cliente digitar "menu" ou "voltar" em qualquer lugar, volta pro início
     if texto in ["menu", "início", "inicio", "voltar"]:
         menu_principal(number)
         return
@@ -102,10 +103,8 @@ def responder(msg_text, number):
             estado_cliente[number] = "shopee"
             send_message(number,
 "Você escolheu *Shopee*. 🛍️\n"
-"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
-"*Para devolução:* O pacote deve estar bem fechado e com o código de barras visível (pode ser um print).\n\n"
-"*Para retirada:* Traga apenas o código PIN de 6 dígitos (pode ser enviado por qualquer pessoa).\n\n"
-"Como posso te ajudar?")
+"Nosso atendimento de logística é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
+"Como posso te ajudar com o envio ou retirada da Shopee?")
         elif texto == "2":
             estado_cliente[number] = "jt"
             send_message(number,
