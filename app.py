@@ -1,7 +1,5 @@
 from flask import Flask, jsonify, request
 import requests
-import time
-import threading
 
 app = Flask(__name__)
 
@@ -38,9 +36,16 @@ def index():
 
 @app.route('/testar-api')
 def testar_api():
-    url = f"{EVOLUTION_API_URL}/message/findMessages/{INSTANCE}"
+    # Testa o endpoint correto da Evolution API v2
+    url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
     headers = {"apikey": API_KEY, "Content-Type": "application/json"}
-    data = {"where": {"key.fromMe": False}, "limit": 10}
+    # Número da esposa (baseado no print anterior)
+    data = {
+        "where": {
+            "key.remoteJid": "555195188818@s.whatsapp.net"
+        },
+        "limit": 10
+    }
     try:
         response = requests.post(url, json=data, headers=headers, timeout=10)
         return f"<h1>Resultado da API:</h1><pre>{response.text}</pre>"
