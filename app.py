@@ -1,5 +1,7 @@
 from flask import Flask, jsonify, request
 import requests
+import time
+import threading
 
 app = Flask(__name__)
 
@@ -34,25 +36,24 @@ def responder(msg_text, number):
 def index():
     return "Bot Sil Informática - Online"
 
+@app.route('/testar-api')
+def testar_api():
+    url = f"{EVOLUTION_API_URL}/message/findMessages/{INSTANCE}"
+    headers = {"apikey": API_KEY, "Content-Type": "application/json"}
+    data = {"where": {"key.fromMe": False}, "limit": 10}
+    try:
+        response = requests.post(url, json=data, headers=headers, timeout=10)
+        return f"<h1>Resultado da API:</h1><pre>{response.text}</pre>"
+    except Exception as e:
+        return f"<h1>Erro:</h1><pre>{e}</pre>"
+
 @app.route('/webhook', methods=['GET', 'POST'])
 def webhook():
     if request.method == 'POST':
         data = request.json
         print(f"[WEBHOOK] Recebido: {data}")
-        
-        if data.get("event") == "messages.upsert":
-            messages = data.get("data", [])
-            for msg in messages:
-                if not msg.get("key", {}).get("fromMe"):
-                    number = msg.get("key", {}).get("remoteJid", "").split("@")[0]
-                    text = msg.get("message", {}).get("conversation", "")
-                    print(f"[MSG] De {number}: {text}")
-                    if text:
-                        responder(text, number)
-        
         return jsonify({"status": "ok"}), 200
-    
     return "Bot Sil Informática - Online", 200
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8080)
+    app.run(host='0.0.0.
