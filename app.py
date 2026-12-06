@@ -210,7 +210,7 @@ def buscar_novas_mensagens():
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
         numero_loja = "555195188818"  # Número da Sil Informática
-        
+
         for msg in mensagens:
             msg_id = msg.get("id")
             key = msg.get("key", {})
@@ -224,6 +224,9 @@ def buscar_novas_mensagens():
 
             if not number:
                 continue
+
+            if number == numero_loja:
+                continue  # Ignora mensagens do próprio número da loja
 
             if from_me and msg_type == "conversation":
                 pausado_ate[number] = agora + 300  # 5 minutos
