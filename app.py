@@ -221,7 +221,7 @@ def buscar_novas_mensagens():
                 continue
 
             if from_me and msg_type == "conversation":
-                pausado_ate[number] = agora + 600  # <--- MUDADO PRA 10 MINUTOS (600)
+                pausado_ate[number] = agora + 300  # <--- MUDADO PRA 5 MINUTOS (600)
                 print(f"[MODO HUMANO] Bot pausado para {number} por 10 min.")
                 continue
 
