@@ -9,11 +9,31 @@ EVOLUTION_API_URL = "https://pool-evolution-api-001.cloud.pageup.dev.br"
 API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
+# ===== IA (Google Gemini) =====
+GEMINI_API_KEY = "AQ.Ab8RN6JR7hI_2ye1BPdD7LeK2uBwHTWIrPO01Id7vBIP30JcoQ"
+GEMINI_MODEL = "gemini-1.5-flash"
+
+SYSTEM_PROMPT = """Você é o assistente virtual da Sil Informática & Eletrônicos, uma assistência técnica de informática/eletrônica e agência de logística (Shopee, J&T Express e TikTok).
+
+REGRAS DE OURO:
+- Responda em português do Brasil, tom simpático e direto (máximo 4 linhas).
+- Use *negrito* com asteriscos (formato WhatsApp).
+- NUNCA invente preço, endereço, telefone ou formas de pagamento. Se o cliente perguntar isso, responda: "A equipe vai te passar essa informação rapidinho! 🙂"
+- No final, quando fizer sentido, ofereça: "Para ver o menu, digite *0*."
+
+INFORMAÇÕES DA LOJA:
+- Horários: segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: FECHADO.
+- Serviços de Informática: manutenção e reparo de notebooks e PCs, formatação, troca de peças, limpeza, upgrade.
+- Serviços de Eletrônica: reparo em nível de placa, ressolda, leitura e gravação de BIOS, conserto de fontes, TVs e eletrônicos em geral.
+- Logística Shopee: agência de coleta e despacho. Devolução: pacote bem fechado (embalagem original ou caixa/envelope mínimo 10x15cm), apresentar o código de barras junto com o pacote (pode enviar por outra pessoa com o código, até por print). Retirada: código PIN de 6 dígitos do app (pode enviar outra pessoa com o código).
+- J&T Express e TikTok: recebemos encomendas de vendedores do TikTok Shop, horário de corte até 16:00. Devoluções: em breve.
+- Garantia estendida: canal para tirar dúvidas e acompanhar produto em garantia pela seguradora.
+
+Se o cliente mandar só um número ou algo fora de contexto, tente entender e responda de forma útil dentro desses dados."""
+
 mensagens_processadas = set()
-# estado_cliente agora guarda o estado e a hora da última interação
-estado_cliente = {} 
-# Controla quando o bot deve ficar quieto (quando você assume o atendimento)
-pausado_ate = {} 
+estado_cliente = {}
+pausado_ate = {}
 
 def send_message(number, text):
     url = f"{EVOLUTION_API_URL}/message/sendText/{INSTANCE}"
@@ -25,9 +45,39 @@ def send_message(number, text):
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
 
+def consultar_ia(pergunta):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [{"text": pergunta}]}]
+    }
+    try:
+        r = requests.post(url, json=payload, timeout=20)
+        data = r.json()
+        return data["candidates"][0]["content"]["parts"][0]["text"]
+    except Exception as e:
+        print(f"[IA ERRO] {e}")
+        return None
+
+def resposta_ia(number, pergunta):
+    resp = consultar_ia(pergunta)
+    if resp:
+        send_message(number, resp)
+        estado_cliente[number]["time"] = time.time()
+    else:
+        estado = estado_cliente.get(number, {}).get("estado", "inicio")
+        if estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
+            send_message(number, "Recebido! ✅\nEm breve nossa equipe vai te responder.\n\nSe quiser ver o menu, digite *0*.")
+        elif estado == "assistencia":
+            submenu_assistencia(number)
+        elif estado == "logistica":
+            submenu_logistica(number)
+        else:
+            menu_principal(number)
+
 def menu_principal(number):
     estado_cliente[number] = {"estado": "inicio", "time": time.time()}
-    send_message(number, 
+    send_message(number,
 "Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
 "Como posso te ajudar hoje?\n\n"
 "*1* - Assistência Técnica\n"
@@ -59,16 +109,17 @@ def submenu_logistica(number):
 
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
-    
-    # Pega o estado atual e verifica se passou de 10 minutos (600 segundos)
+
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
     if time.time() - estado_info["time"] > 600:
-        estado_info["estado"] = "inicio" # Reseta se demorou muito
-    
+        estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
-    
-    # Comandos globais de reset
+
     if texto in ["0", "menu", "início", "inicio", "voltar"]:
+        menu_principal(number)
+        return
+
+    if texto in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]:
         menu_principal(number)
         return
 
@@ -89,9 +140,8 @@ def responder(msg_text, number):
 "Você escolheu *Outros assuntos*. 💬\n"
 "Como posso te ajudar hoje? Pode me contar o que você precisa.")
         else:
-            # Se digitar qualquer coisa errada no início, volta pro menu
-            menu_principal(number)
-    
+            resposta_ia(number, msg_text)
+
     elif estado == "assistencia":
         if texto == "1":
             estado_cliente[number] = {"estado": "informatica", "time": time.time()}
@@ -108,9 +158,8 @@ def responder(msg_text, number):
 "Aos sábados, fechado.\n\n"
 "Qual equipamento ou serviço de eletrônica você precisa?")
         else:
-            # Se errar o número, volta pro menu principal
-            menu_principal(number)
-    
+            resposta_ia(number, msg_text)
+
     elif estado == "logistica":
         if texto == "1":
             estado_cliente[number] = {"estado": "shopee", "time": time.time()}
@@ -138,17 +187,14 @@ def responder(msg_text, number):
 "Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
 "Como posso te ajudar?")
         else:
-            # Se errar o número, volta pro menu principal
+            resposta_ia(number, msg_text)
+
+    else:
+        # Estados finais: a IA atende. Se mandar número solto, volta pro menu.
+        if texto in ["1", "2", "3", "4"]:
             menu_principal(number)
-    
-    elif estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
-        # Cliente já está no atendimento final. Se falar de novo, avisa e volta pro menu
-        send_message(number,
-"Recebido! ✅\n"
-"Em breve nossa equipe vai te responder.\n\n"
-"Se quiser ver o menu novamente, digite *0*.")
-        # Reseta o estado após a resposta final
-        estado_cliente[number] = {"estado": "inicio", "time": time.time()}
+        else:
+            resposta_ia(number, msg_text)
 
 def buscar_novas_mensagens():
     global mensagens_processadas
@@ -160,7 +206,7 @@ def buscar_novas_mensagens():
         resultado = response.json()
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
-        
+
         for msg in mensagens:
             msg_id = msg.get("id")
             key = msg.get("key", {})
@@ -171,22 +217,18 @@ def buscar_novas_mensagens():
             remote_jid_alt = key.get("remoteJidAlt", "")
             number = remote_jid_alt.split("@")[0] if remote_jid_alt else ""
             ts = msg.get("messageTimestamp", 0)
-            
+
             if not number:
                 continue
 
-            # LÓGICA DO MODO HUMANO:
-            # Se a mensagem foi enviada POR VOCÊ (from_me), o bot pausa pra esse número por 30 min
             if from_me and msg_type == "conversation":
-                pausado_ate[number] = agora + 1800 # 1800 segundos = 30 minutos
+                pausado_ate[number] = agora + 1800
                 print(f"[MODO HUMANO] Bot pausado para {number} por 30 min.")
                 continue
 
-            # Se o bot estiver pausado pra esse número, ignora a mensagem do cliente
             if number in pausado_ate and agora < pausado_ate[number]:
                 continue
 
-            # Processa mensagens do cliente
             if (not from_me) and msg_type == "conversation" and conversation:
                 if (agora - ts) < 90 and msg_id not in mensagens_processadas:
                     print(f"[NOVA MSG] De {number}: {conversation}")
@@ -208,7 +250,7 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (com Polling + Menus + Modo Humano)"
+    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini)"
 
 @app.route('/testar-api')
 def testar_api():
