@@ -209,7 +209,8 @@ def buscar_novas_mensagens():
         resultado = response.json()
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
-
+        numero_loja = "555195188818"  # Número da Sil Informática
+        
         for msg in mensagens:
             msg_id = msg.get("id")
             key = msg.get("key", {})
