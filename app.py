@@ -11,7 +11,7 @@ INSTANCE = "WhatsSilInfo"
 
 # ===== IA (Google Gemini) =====
 GEMINI_API_KEY = "AQ.Ab8RN6JR7hI_2ye1BPdD7LeK2uBwHTWIrPO01Id7vBIP30JcoQ"
-GEMINI_MODEL = "gemini-1.5-flash"
+GEMINI_MODEL = "gemini-2.0-flash"
 
 SYSTEM_PROMPT = """Você é o assistente virtual da Sil Informática & Eletrônicos, uma assistência técnica de informática/eletrônica e agência de logística (Shopee, J&T Express e TikTok).
 
@@ -190,7 +190,6 @@ def responder(msg_text, number):
             resposta_ia(number, msg_text)
 
     else:
-        # Estados finais: a IA atende. Se mandar número solto, volta pro menu.
         if texto in ["1", "2", "3", "4"]:
             menu_principal(number)
         else:
@@ -222,8 +221,8 @@ def buscar_novas_mensagens():
                 continue
 
             if from_me and msg_type == "conversation":
-                pausado_ate[number] = agora + 1800
-                print(f"[MODO HUMANO] Bot pausado para {number} por 30 min.")
+                pausado_ate[number] = agora + 600  # <--- MUDADO PRA 10 MINUTOS (600)
+                print(f"[MODO HUMANO] Bot pausado para {number} por 10 min.")
                 continue
 
             if number in pausado_ate and agora < pausado_ate[number]:
