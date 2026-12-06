@@ -12,7 +12,7 @@ INSTANCE = "WhatsSilInfo"
 
 # ===== IA (Google Gemini) - Chave segura no Render =====
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.8-flash"
 
 SYSTEM_PROMPT = """Você é o assistente virtual da Sil Informática & Eletrônicos, uma assistência técnica de informática/eletrônica e agência de logística (Shopee, J&T Express e TikTok).
 
