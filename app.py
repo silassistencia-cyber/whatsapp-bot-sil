@@ -228,7 +228,8 @@ def buscar_novas_mensagens():
             if number == numero_loja:
                 continue  # Ignora mensagens do próprio número da loja
 
-            if from_me and msg_type == "conversation":
+            # MODO HUMANO: só ativa se a mensagem for recente (últimos 2 min)
+            if from_me and msg_type == "conversation" and (agora - ts) < 120:
                 pausado_ate[number] = agora + 300  # 5 minutos
                 print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
                 continue
