@@ -56,7 +56,7 @@ def consultar_ia(pergunta):
         "contents": [{"role": "user", "parts": [{"text": pergunta}]}]
     }
     try:
-        r = requests.post(url, json=payload, timeout=20)
+        r = requests.post(url, json=payload, timeout=60)
         data = r.json()
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as e:
@@ -266,7 +266,7 @@ def testar_ia():
         "contents": [{"role": "user", "parts": [{"text": "Diga apenas: IA FUNCIONANDO"}]}]
     }
     try:
-        r = requests.post(url, json=payload, timeout=20)
+        r = requests.post(url, json=payload, timeout=60)
         if r.status_code == 200:
             data = r.json()
             resp = data["candidates"][0]["content"]["parts"][0]["text"]
