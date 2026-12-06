@@ -10,7 +10,7 @@ API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
 # ===== IA (Google Gemini) =====
-GEMINI_API_KEY = "AQ.Ab8RN6JR7hI_2ye1BPdD7LeK2uBwHTWIrPO01Id7vBIP30JcoQ"
+GEMINI_API_KEY = "AQ.Ab8RN6KSHg24PMoRXT_BOOdEpNZBki3IN-Gs1HG-ypTF90aaMQ"
 GEMINI_MODEL = "gemini-2.5-flash"
 
 SYSTEM_PROMPT = """Você é o assistente virtual da Sil Informática & Eletrônicos, uma assistência técnica de informática/eletrônica e agência de logística (Shopee, J&T Express e TikTok).
