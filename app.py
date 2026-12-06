@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request
 import requests
 import time
 import threading
+import os
 
 app = Flask(__name__)
 
@@ -9,9 +10,9 @@ EVOLUTION_API_URL = "https://pool-evolution-api-001.cloud.pageup.dev.br"
 API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
-# ===== IA (Google Gemini) =====
-GEMINI_API_KEY = ""
-GEMINI_MODEL = "gemini-2.5-flash"
+# ===== IA (Google Gemini) - Chave segura no Render =====
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = "gemini-2.0-flash"
 
 SYSTEM_PROMPT = """Você é o assistente virtual da Sil Informática & Eletrônicos, uma assistência técnica de informática/eletrônica e agência de logística (Shopee, J&T Express e TikTok).
 
@@ -46,6 +47,9 @@ def send_message(number, text):
         print(f"[ENVIO ERRO] {e}")
 
 def consultar_ia(pergunta):
+    if not GEMINI_API_KEY:
+        print("[IA] Chave Gemini não configurada no Render!")
+        return None
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
@@ -221,8 +225,8 @@ def buscar_novas_mensagens():
                 continue
 
             if from_me and msg_type == "conversation":
-                pausado_ate[number] = agora + 300  # <--- MUDADO PRA 5 MINUTOS (600)
-                print(f"[MODO HUMANO] Bot pausado para {number} por 10 min.")
+                pausado_ate[number] = agora + 300  # 5 minutos
+                print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
                 continue
 
             if number in pausado_ate and agora < pausado_ate[number]:
@@ -250,6 +254,27 @@ threading.Thread(target=polling_loop, daemon=True).start()
 @app.route('/')
 def index():
     return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini)"
+
+@app.route('/testar-ia')
+def testar_ia():
+    if not GEMINI_API_KEY:
+        return "<h1>❌ Chave Gemini NÃO configurada no Render!</h1>"
+    
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "systemInstruction": {"parts": [{"text": "Você é um assistente útil."}]},
+        "contents": [{"role": "user", "parts": [{"text": "Diga apenas: IA FUNCIONANDO"}]}]
+    }
+    try:
+        r = requests.post(url, json=payload, timeout=20)
+        if r.status_code == 200:
+            data = r.json()
+            resp = data["candidates"][0]["content"]["parts"][0]["text"]
+            return f"<h1>✅ IA FUNCIONANDO!</h1><p>Resposta: {resp}</p><p>Modelo: {GEMINI_MODEL}</p>"
+        else:
+            return f"<h1>❌ ERRO {r.status_code}</h1><pre>{r.text}</pre><p>Modelo: {GEMINI_MODEL}</p>"
+    except Exception as e:
+        return f"<h1>❌ ERRO:</h1><pre>{e}</pre>"
 
 @app.route('/testar-api')
 def testar_api():
