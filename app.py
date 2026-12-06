@@ -10,7 +10,10 @@ API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
 mensagens_processadas = set()
-estado_cliente = {}
+# estado_cliente agora guarda o estado e a hora da última interação
+estado_cliente = {} 
+# Controla quando o bot deve ficar quieto (quando você assume o atendimento)
+pausado_ate = {} 
 
 def send_message(number, text):
     url = f"{EVOLUTION_API_URL}/message/sendText/{INSTANCE}"
@@ -23,7 +26,7 @@ def send_message(number, text):
         print(f"[ENVIO ERRO] {e}")
 
 def menu_principal(number):
-    estado_cliente[number] = "inicio"
+    estado_cliente[number] = {"estado": "inicio", "time": time.time()}
     send_message(number, 
 "Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
 "Como posso te ajudar hoje?\n\n"
@@ -34,29 +37,38 @@ def menu_principal(number):
 "👉 *Responda com o número da opção desejada.*")
 
 def submenu_assistencia(number):
-    estado_cliente[number] = "assistencia"
+    estado_cliente[number] = {"estado": "assistencia", "time": time.time()}
     send_message(number,
 "Você escolheu *Assistência Técnica*. 🔧\n\n"
 "Qual tipo de assistência você precisa?\n\n"
 "*1* - Informática\n"
-"*2* - Eletrônica\n\n"
+"*2* - Eletrônica\n"
+"*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
 def submenu_logistica(number):
-    estado_cliente[number] = "logistica"
+    estado_cliente[number] = {"estado": "logistica", "time": time.time()}
     send_message(number,
 "Você escolheu *Logística*. 📦\n\n"
 "Atendemos coleta e despacho de encomendas.\n\n"
 "Qual transportadora você precisa?\n\n"
 "*1* - Shopee\n"
-"*2* - J&T Express e TikTok\n\n"
+"*2* - J&T Express e TikTok\n"
+"*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
-    estado = estado_cliente.get(number, "inicio")
     
-    if texto in ["menu", "início", "inicio", "voltar"]:
+    # Pega o estado atual e verifica se passou de 10 minutos (600 segundos)
+    estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
+    if time.time() - estado_info["time"] > 600:
+        estado_info["estado"] = "inicio" # Reseta se demorou muito
+    
+    estado = estado_info["estado"]
+    
+    # Comandos globais de reset
+    if texto in ["0", "menu", "início", "inicio", "voltar"]:
         menu_principal(number)
         return
 
@@ -66,40 +78,42 @@ def responder(msg_text, number):
         elif texto == "2":
             submenu_logistica(number)
         elif texto == "3":
-            estado_cliente[number] = "garantia"
+            estado_cliente[number] = {"estado": "garantia", "time": time.time()}
             send_message(number,
 "Você escolheu *Garantia estendida*. 🛡️\n"
 "Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
 "Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
         elif texto == "4":
-            estado_cliente[number] = "outros"
+            estado_cliente[number] = {"estado": "outros", "time": time.time()}
             send_message(number,
 "Você escolheu *Outros assuntos*. 💬\n"
 "Como posso te ajudar hoje? Pode me contar o que você precisa.")
         else:
+            # Se digitar qualquer coisa errada no início, volta pro menu
             menu_principal(number)
     
     elif estado == "assistencia":
         if texto == "1":
-            estado_cliente[number] = "informatica"
+            estado_cliente[number] = {"estado": "informatica", "time": time.time()}
             send_message(number,
 "Você escolheu *Informática*. 💻\n"
 "Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Aos sábados, somente com agendamento.\n\n"
+"Aos sábados, fechado.\n\n"
 "Qual equipamento ou serviço de informática você precisa?")
         elif texto == "2":
-            estado_cliente[number] = "eletronica"
+            estado_cliente[number] = {"estado": "eletronica", "time": time.time()}
             send_message(number,
 "Você escolheu *Eletrônica*. ⚡\n"
 "Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Aos sábados, somente com agendamento.\n\n"
+"Aos sábados, fechado.\n\n"
 "Qual equipamento ou serviço de eletrônica você precisa?")
         else:
-            submenu_assistencia(number)
+            # Se errar o número, volta pro menu principal
+            menu_principal(number)
     
     elif estado == "logistica":
         if texto == "1":
-            estado_cliente[number] = "shopee"
+            estado_cliente[number] = {"estado": "shopee", "time": time.time()}
             send_message(number,
 "Você escolheu *Shopee*. 🛍️\n"
 "Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
@@ -113,7 +127,7 @@ def responder(msg_text, number):
 "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
 "Sábado: fechado.")
         elif texto == "2":
-            estado_cliente[number] = "jt"
+            estado_cliente[number] = {"estado": "jt", "time": time.time()}
             send_message(number,
 "Você escolheu *J&T Express e TikTok*. 🚚\n"
 "Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
@@ -124,13 +138,17 @@ def responder(msg_text, number):
 "Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
 "Como posso te ajudar?")
         else:
-            submenu_logistica(number)
+            # Se errar o número, volta pro menu principal
+            menu_principal(number)
     
     elif estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
+        # Cliente já está no atendimento final. Se falar de novo, avisa e volta pro menu
         send_message(number,
 "Recebido! ✅\n"
 "Em breve nossa equipe vai te responder.\n\n"
-"Se quiser voltar ao menu inicial, digite *menu*.")
+"Se quiser ver o menu novamente, digite *0*.")
+        # Reseta o estado após a resposta final
+        estado_cliente[number] = {"estado": "inicio", "time": time.time()}
 
 def buscar_novas_mensagens():
     global mensagens_processadas
@@ -142,6 +160,7 @@ def buscar_novas_mensagens():
         resultado = response.json()
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
+        
         for msg in mensagens:
             msg_id = msg.get("id")
             key = msg.get("key", {})
@@ -152,7 +171,23 @@ def buscar_novas_mensagens():
             remote_jid_alt = key.get("remoteJidAlt", "")
             number = remote_jid_alt.split("@")[0] if remote_jid_alt else ""
             ts = msg.get("messageTimestamp", 0)
-            if (not from_me) and msg_type == "conversation" and conversation and number:
+            
+            if not number:
+                continue
+
+            # LÓGICA DO MODO HUMANO:
+            # Se a mensagem foi enviada POR VOCÊ (from_me), o bot pausa pra esse número por 30 min
+            if from_me and msg_type == "conversation":
+                pausado_ate[number] = agora + 1800 # 1800 segundos = 30 minutos
+                print(f"[MODO HUMANO] Bot pausado para {number} por 30 min.")
+                continue
+
+            # Se o bot estiver pausado pra esse número, ignora a mensagem do cliente
+            if number in pausado_ate and agora < pausado_ate[number]:
+                continue
+
+            # Processa mensagens do cliente
+            if (not from_me) and msg_type == "conversation" and conversation:
                 if (agora - ts) < 90 and msg_id not in mensagens_processadas:
                     print(f"[NOVA MSG] De {number}: {conversation}")
                     responder(conversation, number)
@@ -173,7 +208,7 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (com Polling + Menus)"
+    return "Bot Sil Informática - Online (com Polling + Menus + Modo Humano)"
 
 @app.route('/testar-api')
 def testar_api():
