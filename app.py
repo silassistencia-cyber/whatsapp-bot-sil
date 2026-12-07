@@ -42,7 +42,7 @@ PARA GARANTIA ESTENDIDA:
 - Explique que é um canal para tirar dúvidas e acompanhar produtos em garantia pela seguradora.
 - Responda o que puder com as informações que tem. NÃO transfira.
 
-SEMPRE que fizer sentido, ofereça no final: "Para ver o menu, digite *0*."
+SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
 
 Se o cliente mandar só um número ou algo fora de contexto, tente entender e responda de forma útil dentro desses dados."""
 
@@ -62,7 +62,7 @@ def send_message(number, text):
 
 def transferir_para_equipe(number, contexto, tipo):
     """Avisa o cliente e notifica o membro correto da equipe"""
-    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara ver o menu, digite *0*."
+    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara voltar ao menu, digite *0*."
     send_message(number, msg_cliente)
     
     aviso_equipe = f"🔔 *Novo cliente precisa de atendimento ({tipo})!*\n\n📱 Número: {number}\n💬 Último assunto: {contexto}\n\nPor favor, entre em contato com o cliente."
