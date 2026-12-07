@@ -53,6 +53,7 @@ PARA INFORMÁTICA E ELETRÔNICA:
 
 PARA LOGÍSTICA (Shopee, J&T, TikTok):
 - Dê TODAS as informações sobre devolução, retirada, horários, código PIN, embalagem, etc.
+- **REGRA DE OURO DA SHOPEE:** O código de barras para devolução NÃO está na caixa do produto. Ele é gerado DENTRO do aplicativo da Shopee (em "Minhas Compras" > "Devolver/Trocar"). O cliente precisa abrir o app, gerar o código e mostrar na loja (pode ser pelo celular dele ou um print).
 - Você tem todas as respostas! NÃO transfira.
 
 PARA GARANTIA ESTENDIDA:
@@ -327,7 +328,6 @@ def buscar_novas_mensagens():
             number = remote_jid_alt.split("@")[0] if remote_jid_alt else ""
             ts = msg.get("messageTimestamp", 0)
 
-            # Extrai o texto de qualquer tipo de mensagem suportado
             conversation = extrair_texto(msg_type, message)
 
             if not number:
@@ -336,7 +336,6 @@ def buscar_novas_mensagens():
             if number == numero_loja:
                 continue
 
-            # MODO HUMANO: só ativa se a mensagem for recente (últimos 2 min)
             if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
                 pausado_ate[number] = agora + 300
                 print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
