@@ -4,6 +4,7 @@ import time
 import threading
 import os
 import re
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -11,15 +12,15 @@ EVOLUTION_API_URL = "https://pool-evolution-api-001.cloud.pageup.dev.br"
 API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
-# ===== IA (Google Gemini) - Chave segura no Render =====
+# ===== IA (Google Gemini) =====
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # ===== Números da equipe =====
-NUMERO_TECNICO = "5551997589663"    # Técnico
-NUMERO_GERENCIA = "5551998043435"   # Gerência (Silvana)
+NUMERO_TECNICO = "5551997589663"
+NUMERO_GERENCIA = "5551998043435"
 
-# ===== Parceiros/Seguradora (SIS) =====
+# ===== Parceiros/Seguradora =====
 PARCEIROS_SEGURADORA = {"551141663117"}
 PALAVRAS_SEGURADORA = [
     "seguradora", "encaminhamento", "direcionamento", "direcionar",
@@ -29,45 +30,101 @@ PALAVRAS_SEGURADORA = [
 ]
 ultimo_alerta_seguradora = {}
 
-SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente — não um triador. Resolva você mesma 99% das situações.
+# ===== FERIADOS =====
+FERIADOS_FIXOS = {"01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11", "25/12"}
+FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"} 
+
+SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
 
 REGRAS DE OURO:
 - Responda em português do Brasil, tom simpático, direto e CONFIANTE.
 - Use *negrito* com asteriscos (formato WhatsApp).
-- Seja CONCISA mas COMPLETA: responda APENAS o que o cliente perguntou, sem inventar informações fora do contexto. Não enrole, mas também não corte a resposta pela metade — se precisar de mais linhas para responder completo, use quantas forem necessárias.
-- Você resolve! Só transfira para atendente humano se o cliente EXPLICITAMENTE pedir ("quero falar com atendente", "preciso de humano", "transferir") ou escolher a opção de menu correspondente.
-- NUNCA invente preço, endereço, telefone ou formas de pagamento.
+- Seja CONCISA mas COMPLETA. Responda APENAS o que o cliente perguntou, sem inventar informações.
+- Só transfira para humano se o cliente EXPLICITAMENTE pedir ou escolher a opção de menu.
+- NUNCA invente preço.
 
 INFORMAÇÕES DA LOJA:
-- Horários: segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: FECHADO.
+- 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
+- ⏰ *Horário Padrão:* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: FECHADO.
 
 ASSISTÊNCIA TÉCNICA AUTORIZADA:
-- Somos assistência técnica autorizada de fábrica das marcas: *Multilaser*, *Belmicro-HQ* e *Toolswork* (que inclui *Denzel*, *MTX* e *Palisad*).
-- Se perguntarem sobre conserto de roçadeira, furadeira, aparador de grama, motosserra, ferramenta ou eletrodoméstico dessas marcas, responda com confiança que SIM, somos autorizados e podemos avaliar o equipamento.
-- Se a marca for fora dessas, diga que não somos autorizados daquela marca específica, mas podemos avaliar o equipamento como assistência comum (avaliação presencial).
-- AVISE SEMPRE: "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para que possamos fazer um diagnóstico preciso e passar o orçamento certinho. Não é possível informar valores sem ver o produto."
+- Autorizada das marcas: *Multilaser*, *Belmicro-HQ* e *Toolswork* (Denzel, MTX, Palisad).
+- Se a marca for dessas, responda com confiança que SIM, somos autorizados. Se não, diga que podemos avaliar como assistência comum.
 
-PARA INFORMÁTICA E ELETRÔNICA:
-- Explique os serviços com confiança: manutenção, formatação, troca de peças, limpeza, upgrade, reparo em nível de placa, ressolda, leitura e gravação de BIOS, conserto de fontes, TVs e eletrônicos em geral.
-- Seja acolhedora e confiante. NÃO transfira.
+GARANTIA ESTENDIDA:
+- Canal para tirar dúvidas. Se perguntarem andamento ("e meu produto?", "prazo?"), responda: "Seu produto está em análise pela seguradora. O prazo padrão é de até *10 dias úteis* para retorno. Assim que tivermos a resposta, entraremos em contato. Agradecemos a paciência! 🙂"
 
-PARA LOGÍSTICA (Shopee, J&T, TikTok):
-- Dê TODAS as informações sobre devolução, retirada, horários, código PIN, embalagem, etc.
-- **REGRA DE OURO DA SHOPEE:** O código de barras para devolução NÃO está na caixa do produto. Ele é gerado DENTRO do aplicativo da Shopee (em "Minhas Compras" > "Devolver/Trocar"). O cliente precisa abrir o app, gerar o código e mostrar na loja (pode ser pelo celular dele ou um print).
-- Você tem todas as respostas! NÃO transfira.
+========================================================================
+MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perguntar):
+========================================================================
 
-PARA GARANTIA ESTENDIDA:
-- Explique que é um canal para tirar dúvidas e acompanhar produtos em garantia pela seguradora.
-- Se o cliente perguntar sobre o ANDAMENTO do produto em garantia ("como está?", "e meu produto?", "andamento?", "prazo?", "quando fica pronto?", "já tem resposta?"), responda SEMPRE: "Seu produto está em análise pela seguradora. O prazo padrão é de até *10 dias úteis* para retorno. Assim que tivermos a resposta (aprovação ou ressarcimento), entraremos em contato. Agradecemos a paciência! 🙂"
-- Responda o que puder com as informações que tem. NÃO transfira.
+- "Entregam encomenda da Shopee hoje?" (ou qualquer pergunta sobre entrega): 
+"Não efetuamos entregas. Somos agência fixa (física), então você precisa vir até aqui para retirar ou devolver. Hoje não há expediente."
+
+- "Tem como me passar orçamento?" / "Quanto custa?": 
+"Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Não é possível informar valores sem ver o produto."
+
+- "gostaria de fazer uma devolução" / "Preciso devolver um pacote" / "Vcs aceitam devolução da Shopee?" / "Onde acho o código de barras?": 
+"Para devolução Shopee: 1️⃣ Abra o app da Shopee -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa do produto). 2️⃣ Traga o pacote bem fechado. 3️⃣ Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08-12 e 13:30-18."
+
+- "Estou com problema na minha TV ela fica com a tela escura" / "vc arrumam TV?": 
+"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08-12 e 13:30-18."
+
+- "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
+"Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08-12 e 13:30-18."
+
+- "Qual horário da Shopee?" / "Qual horário da assistência?": 
+"Nosso horário é o mesmo para tudo: segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: fechado."
+
+- "Eu consigo passar aí e pegar um pacote às 18:30?": 
+"Infelizmente não. Nosso horário de atendimento encerra às 18:00. Pedimos que venha até as 17:50 para garantir o atendimento."
+
+- "Preciso retirar um pacote em nome de FULANO": 
+"Não é possível retirar apenas pelo nome. É obrigatório ter o *código PIN* do pacote. Mas qualquer pessoa pode retirar, basta ter o código PIN (pode ser um print enviado pelo dono)."
+
+- "Queria rastrear um pacote da J&T": 
+"O rastreamento é feito diretamente no site ou app da J&T Express, com o código de rastreio. Nós aqui na agência não temos acesso ao sistema de rastreamento."
+
+- "Pode me enviar a localização de vcs?": 
+"📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Funcionamos de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Te esperamos! 🙂"
+
+- "Vc compram TV, celular e notebook usado?": 
+"Não trabalhamos com compra de equipamentos usados. Somos assistência técnica especializada em reparo e manutenção."
+
+- "O app da Shopee diz que vcs abrem sábado até as 15h!": 
+"O aplicativo exibe um horário padrão de contrato, mas nossa agência física opera exclusivamente de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Pedimos a compreensão de realizar suas devoluções ou retiradas dentro do nosso horário. Obrigado! 🙂"
+
+========================================================================
+REGRAS DE FORA DO EXPEDIENTE (Sábado, Domingo, Feriado):
+- O Python vai te avisar no início da mensagem se hoje é dia útil ou não.
+- Se for LOGÍSTICA ou GARANTIA fora do horário, responda: "Pedimos desculpas, mas no momento nossa equipe está em descanso. Retornaremos no *próximo dia útil*, a partir das *08:00*. Agradecemos a compreensão e te esperamos! 🙂"
+- Se for ASSISTÊNCIA TÉCNICA (ex: TV quebrou) fora do horário, responda: "Nosso expediente normal é de segunda a sexta, mas como é uma urgência, vou consultar a equipe técnica para ver se conseguimos um agendamento especial para você. Um momento!" (E dispare o alerta para a equipe).
+========================================================================
 
 SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
-
-Se o cliente mandar só um número ou algo fora de contexto, tente entender e responda de forma útil dentro desses dados."""
+"""
 
 mensagens_processadas = set()
 estado_cliente = {}
 pausado_ate = {}
+
+def obter_contexto_temporal():
+    """Descobre que dia é hoje e avisa a IA"""
+    agora = datetime.now()
+    dia_semana = agora.strftime("%A")
+    data_str = agora.strftime("%d/%m")
+    
+    dias_pt = {"Monday": "segunda-feira", "Tuesday": "terça-feira", "Wednesday": "quarta-feira", "Thursday": "quinta-feira", "Friday": "sexta-feira", "Saturday": "sábado", "Sunday": "domingo"}
+    dia_pt = dias_pt.get(dia_semana, dia_semana)
+    
+    eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
+    
+    if eh_feriado:
+        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA."
+    elif dia_pt in ["sábado", "domingo"]:
+        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}. A loja está FECHADA para logística e garantias. (Atenção: Para ASSISTÊNCIA TÉCNICA, pode haver agendamento especial de emergência, consulte a equipe)."
+    else:
+        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA das 08:00 às 12:00 e das 13:30 às 18:00."
 
 def send_message(number, text):
     url = f"{EVOLUTION_API_URL}/message/sendText/{INSTANCE}"
@@ -94,36 +151,36 @@ def alertar_gerencia_seguradora(number, contexto):
     if agora - ultimo < 300:
         return
     ultimo_alerta_seguradora[number] = agora
-    send_message(number,
-"Recebido! ✅\nVou direcionar seu contato para a *gerência* responsável pela Garantia Estendida. Um momento, por favor! 🙂")
+    send_message(number, "Recebido! ✅\nVou direcionar seu contato para a *gerência* responsável pela Garantia Estendida. Um momento, por favor! 🙂")
     aviso = (f"🔔 *CONTATO DA SEGURADORA/PARCEIRA (SIS)*\n\n"
              f"📱 Número: {number}\n"
              f"💬 Mensagem: {contexto}\n\n"
              f"⚠️ Possível direcionamento de atendimento de *Garantia Estendida*. Verifique com a seguradora e confirme o encaminhamento.")
     send_message(NUMERO_GERENCIA, aviso)
-    print(f"[SEGURADORA] {number} -> Gerência (Silvana)")
 
-def transferir_para_equipe(number, contexto, tipo):
+def transferir_para_equipe(number, contexto, tipo, urgente=False):
     msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara voltar ao menu, digite *0*."
     send_message(number, msg_cliente)
     
-    aviso_equipe = f"🔔 *Novo cliente precisa de atendimento ({tipo})!*\n\n📱 Número: {number}\n💬 Último assunto: {contexto}\n\nPor favor, entre em contato com o cliente."
+    prefixo = "🚨 *URGENTE/SÁBADO:* " if urgente else "🔔 *Novo cliente precisa de atendimento:* "
+    aviso_equipe = f"{prefixo}Cliente {number}\n💬 Assunto: {contexto}\n\nPor favor, entre em contato com o cliente."
     
     if tipo == "TÉCNICO":
         send_message(NUMERO_TECNICO, aviso_equipe)
-        print(f"[TRANSFERÊNCIA] {number} -> Técnico")
     else:
         send_message(NUMERO_GERENCIA, aviso_equipe)
-        print(f"[TRANSFERÊNCIA] {number} -> Gerência")
 
 def consultar_ia(pergunta):
     if not GEMINI_API_KEY:
-        print("[IA] Chave Gemini não configurada no Render!")
         return None
+    
+    contexto_temporal = obter_contexto_temporal()
+    pergunta_completa = f"{contexto_temporal}\n\nPergunta do cliente: {pergunta}"
+    
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": [{"role": "user", "parts": [{"text": pergunta}]}]
+        "contents": [{"role": "user", "parts": [{"text": pergunta_completa}]}]
     }
     try:
         r = requests.post(url, json=payload, timeout=60)
@@ -133,9 +190,11 @@ def consultar_ia(pergunta):
         print(f"[IA ERRO] {e}")
         return None
 
-def resposta_ia(number, pergunta):
+def resposta_ia(number, pergunta, urgente=False):
     resp = consultar_ia(pergunta)
     if resp:
+        if urgente and "vou consultar a equipe" in resp.lower():
+            transferir_para_equipe(number, pergunta, "TÉCNICO", urgente=True)
         send_message(number, resp)
         estado_cliente[number]["time"] = time.time()
     else:
@@ -192,7 +251,6 @@ def submenu_outros(number):
 "👉 *Responda com o número da opção desejada.*")
 
 def extrair_texto(msg_type, message):
-    """Extrai o texto de diferentes tipos de mensagem"""
     if msg_type == "conversation":
         return message.get("conversation", "")
     elif msg_type == "extendedTextMessage":
@@ -229,82 +287,47 @@ def responder(msg_text, number):
         submenu_outros(number)
         return
 
+    agora = datetime.now()
+    dia_semana = agora.strftime("%A")
+    data_str = agora.strftime("%d/%m")
+    eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
+    fora_expediente = dia_semana in ["Saturday", "Sunday"] or eh_feriado
+
     if estado == "inicio":
-        if texto == "1":
-            submenu_assistencia(number)
-        elif texto == "2":
-            submenu_logistica(number)
+        if texto == "1": submenu_assistencia(number)
+        elif texto == "2": submenu_logistica(number)
         elif texto == "3":
             estado_cliente[number] = {"estado": "garantia", "time": time.time()}
-            send_message(number,
-"Você escolheu *Garantia estendida*. 🛡️\n"
-"Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
-"Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
-        elif texto == "4":
-            submenu_outros(number)
-        else:
-            resposta_ia(number, msg_text)
+            send_message(number, "Você escolheu *Garantia estendida*. 🛡️\nEste canal é para tirar dúvidas e acompanhar produtos em garantia.\n\nQual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
+        elif texto == "4": submenu_outros(number)
+        else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "assistencia":
         if texto == "1":
             estado_cliente[number] = {"estado": "informatica", "time": time.time()}
-            send_message(number,
-"Você escolheu *Informática*. 💻\n"
-"Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Aos sábados, fechado.\n\n"
-"Qual equipamento ou serviço de informática você precisa?")
+            send_message(number, "Você escolheu *Informática*. 💻\nNosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de informática você precisa?")
         elif texto == "2":
             estado_cliente[number] = {"estado": "eletronica", "time": time.time()}
-            send_message(number,
-"Você escolheu *Eletrônica*. ⚡\n"
-"Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Aos sábados, fechado.\n\n"
-"Qual equipamento ou serviço de eletrônica você precisa?")
-        else:
-            resposta_ia(number, msg_text)
+            send_message(number, "Você escolheu *Eletrônica*. ⚡\nNosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de eletrônica você precisa?")
+        else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "logistica":
         if texto == "1":
             estado_cliente[number] = {"estado": "shopee", "time": time.time()}
-            send_message(number,
-"Você escolheu *Shopee*. 🛍️\n"
-"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
-"📦 *Para Devolução:*\n\n"
-"O pacote deve estar bem fechado.\n"
-"• Se for a embalagem original da Shopee, ótimo!\n"
-"• Se não tiver a original, pode usar outra caixa ou envelope, desde que tenha o tamanho mínimo de 10x15 cm.\n\n"
-"Você deve apresentar o código de barras junto com o pacote.\n"
-"Se não puder vir pessoalmente, pode enviar o pacote com outra pessoa — basta ela ter o código de barras (pode ser um print do app).\n\n"
-"⚠️ *Atenção aos nossos horários:*\n"
-"Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-"Sábado: fechado.")
+            send_message(number, "Você escolheu *Shopee*. 🛍️\nNosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n📦 *Para Devolução:*\nO pacote deve estar bem fechado (caixa original ou outra de no mínimo 10x15 cm).\n\nVocê deve apresentar o *código de barras* junto com o pacote. Se não puder vir pessoalmente, pode enviar o pacote com outra pessoa — basta ela ter o código de barras (pode ser um print do app).\n\n⚠️ *Atenção aos nossos horários:*\nSegunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nSábado: fechado.")
         elif texto == "2":
             estado_cliente[number] = {"estado": "jt", "time": time.time()}
-            send_message(number,
-"Você escolheu *J&T Express e TikTok*. 🚚\n"
-"Nosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n"
-"📱 *Para TikTok Shop:*\n"
-"Recebemos encomendas de vendedores.\n"
-"⚠️ *Horário de corte:* até às 16:00.\n\n"
-"🔄 *Para Devoluções:*\n"
-"Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
-"Como posso te ajudar?")
-        else:
-            resposta_ia(number, msg_text)
+            send_message(number, "Você escolheu *J&T Express e TikTok*. 🚚\nNosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n📱 *Para TikTok Shop:*\nRecebemos encomendas de vendedores.\n⚠️ *Horário de corte:* até às 16:00.\n\n🔄 *Para Devoluções:*\nEm breve! Estamos preparando o sistema para receber devoluções.\n\nComo posso te ajudar?")
+        else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "outros":
-        if texto == "1":
-            transferir_para_equipe(number, msg_text, "TÉCNICO")
-        elif texto == "2":
-            transferir_para_equipe(number, msg_text, "GERÊNCIA")
-        else:
-            resposta_ia(number, msg_text)
+        if texto == "1": transferir_para_equipe(number, msg_text, "TÉCNICO")
+        elif texto == "2": transferir_para_equipe(number, msg_text, "GERÊNCIA")
+        else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     else:
-        if texto in ["1", "2", "3", "4"]:
-            menu_principal(number)
-        else:
-            resposta_ia(number, msg_text)
+        if texto in ["1", "2", "3", "4"]: menu_principal(number)
+        else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
 def buscar_novas_mensagens():
     global mensagens_processadas
@@ -330,19 +353,15 @@ def buscar_novas_mensagens():
 
             conversation = extrair_texto(msg_type, message)
 
-            if not number:
-                continue
-
-            if number == numero_loja:
-                continue
+            if not number: continue
+            if number == numero_loja: continue
 
             if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
                 pausado_ate[number] = agora + 300
                 print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
                 continue
 
-            if number in pausado_ate and agora < pausado_ate[number]:
-                continue
+            if number in pausado_ate and agora < pausado_ate[number]: continue
 
             if (not from_me) and conversation:
                 if (agora - ts) < 300 and msg_id not in mensagens_processadas:
@@ -365,13 +384,12 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini)"
+    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini + Feriados 2027 + FAQ)"
 
 @app.route('/testar-ia')
 def testar_ia():
     if not GEMINI_API_KEY:
         return "<h1>❌ Chave Gemini NÃO configurada no Render!</h1>"
-    
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "systemInstruction": {"parts": [{"text": "Você é um assistente útil."}]},
@@ -384,20 +402,9 @@ def testar_ia():
             resp = data["candidates"][0]["content"]["parts"][0]["text"]
             return f"<h1>✅ IA FUNCIONANDO!</h1><p>Resposta: {resp}</p><p>Modelo: {GEMINI_MODEL}</p>"
         else:
-            return f"<h1>❌ ERRO {r.status_code}</h1><pre>{r.text}</pre><p>Modelo: {GEMINI_MODEL}</p>"
+            return f"<h1>❌ ERRO {r.status_code}</h1><pre>{r.text}</pre>"
     except Exception as e:
         return f"<h1>❌ ERRO:</h1><pre>{e}</pre>"
-
-@app.route('/testar-api')
-def testar_api():
-    url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
-    headers = {"apikey": API_KEY, "Content-Type": "application/json"}
-    data = {"where": {}, "limit": 10}
-    try:
-        response = requests.post(url, json=data, headers=headers, timeout=10)
-        return f"<h1>Resultado da API:</h1><pre>{response.text[:2000]}</pre>"
-    except Exception as e:
-        return f"<h1>Erro:</h1><pre>{e}</pre>"
 
 @app.route('/webhook', methods=['GET', 'POST'])
 def webhook():
