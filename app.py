@@ -69,10 +69,10 @@ def transferir_para_equipe(number, contexto, tipo):
     
     if tipo == "TÉCNICO":
         send_message(NUMERO_TECNICO, aviso_equipe)
-        print(f"[TRANSFERÊNCIA] {number} -> Técnico (Sil)")
+        print(f"[TRANSFERÊNCIA] {number} -> Técnico")
     else:
         send_message(NUMERO_GERENCIA, aviso_equipe)
-        print(f"[TRANSFERÊNCIA] {number} -> Gerência (Silvana)")
+        print(f"[TRANSFERÊNCIA] {number} -> Gerência")
 
 def consultar_ia(pergunta):
     if not GEMINI_API_KEY:
@@ -144,8 +144,8 @@ def submenu_outros(number):
     send_message(number,
 "Você escolheu *Outros assuntos*. 💬\n\n"
 "Com quem você gostaria de falar?\n\n"
-"*1* - Falar com Técnico (Sil)\n"
-"*2* - Falar com Gerência (Silvana)\n"
+"*1* - Falar com Técnico\n"
+"*2* - Falar com Gerência\n"
 "*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
