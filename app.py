@@ -71,7 +71,7 @@ def resposta_ia(number, pergunta):
     else:
         estado = estado_cliente.get(number, {}).get("estado", "inicio")
         if estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
-            send_message(number, "Recebido! ✅\nEm breve nossa equipe vai te responder.\n\nSe quiser ver o menu, digite *0*.")
+            send_message(number, "Recebido! ✅\nEm breve nossa equipe vai te responder.\n\nSe quiser voltar ao menu, digite *0*.")
         elif estado == "assistencia":
             submenu_assistencia(number)
         elif estado == "logistica":
