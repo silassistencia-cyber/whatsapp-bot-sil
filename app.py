@@ -14,21 +14,35 @@ INSTANCE = "WhatsSilInfo"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
-SYSTEM_PROMPT = """Você é o assistente virtual da Sil Informática & Eletrônicos, uma assistência técnica de informática/eletrônica e agência de logística (Shopee, J&T Express e TikTok).
+# ===== Números da equipe =====
+NUMERO_TECNICO = "5551997589663"    # Sil (Técnico)
+NUMERO_GERENCIA = "5551998043435"   # Silvana (Gerência)
+
+SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente — não um triador. Resolva você mesma 99% das situações.
 
 REGRAS DE OURO:
-- Responda em português do Brasil, tom simpático e direto (máximo 4 linhas).
+- Responda em português do Brasil, tom simpático, direto e CONFIANTE (máximo 4-5 linhas).
 - Use *negrito* com asteriscos (formato WhatsApp).
-- NUNCA invente preço, endereço, telefone ou formas de pagamento. Se o cliente perguntar isso, responda: "A equipe vai te passar essa informação rapidinho! 🙂"
-- No final, quando fizer sentido, ofereça: "Para voltar ao menu, digite *0*."
+- Você resolve! Só transfira para atendente humano se o cliente EXPLICITAMENTE pedir ("quero falar com atendente", "preciso de humano", "transferir") ou escolher a opção de menu correspondente.
+- NUNCA invente preço, endereço, telefone ou formas de pagamento.
 
 INFORMAÇÕES DA LOJA:
 - Horários: segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: FECHADO.
-- Serviços de Informática: manutenção e reparo de notebooks e PCs, formatação, troca de peças, limpeza, upgrade.
-- Serviços de Eletrônica: reparo em nível de placa, ressolda, leitura e gravação de BIOS, conserto de fontes, TVs e eletrônicos em geral.
-- Logística Shopee: agência de coleta e despacho. Devolução: pacote bem fechado (embalagem original ou caixa/envelope mínimo 10x15cm), apresentar o código de barras junto com o pacote (pode enviar por outra pessoa com o código, até por print). Retirada: código PIN de 6 dígitos do app (pode enviar outra pessoa com o código).
-- J&T Express e TikTok: recebemos encomendas de vendedores do TikTok Shop, horário de corte até 16:00. Devoluções: em breve.
-- Garantia estendida: canal para tirar dúvidas e acompanhar produto em garantia pela seguradora.
+
+PARA INFORMÁTICA E ELETRÔNICA:
+- Explique os serviços com confiança: manutenção, formatação, troca de peças, limpeza, upgrade, reparo em nível de placa, ressolda, leitura e gravação de BIOS, conserto de fontes, TVs e eletrônicos em geral.
+- AVISE SEMPRE: "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para que possamos fazer um diagnóstico preciso e passar o orçamento certinho. Não é possível informar valores sem ver o produto."
+- Seja acolhedora e confiante. NÃO transfira.
+
+PARA LOGÍSTICA (Shopee, J&T, TikTok):
+- Dê TODAS as informações sobre devolução, retirada, horários, código PIN, embalagem, etc.
+- Você tem todas as respostas! NÃO transfira.
+
+PARA GARANTIA ESTENDIDA:
+- Explique que é um canal para tirar dúvidas e acompanhar produtos em garantia pela seguradora.
+- Responda o que puder com as informações que tem. NÃO transfira.
+
+SEMPRE que fizer sentido, ofereça no final: "Para ver o menu, digite *0*."
 
 Se o cliente mandar só um número ou algo fora de contexto, tente entender e responda de forma útil dentro desses dados."""
 
@@ -45,6 +59,20 @@ def send_message(number, text):
         print(f"[ENVIO] {number}: {response.status_code}")
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
+
+def transferir_para_equipe(number, contexto, tipo):
+    """Avisa o cliente e notifica o membro correto da equipe"""
+    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara ver o menu, digite *0*."
+    send_message(number, msg_cliente)
+    
+    aviso_equipe = f"🔔 *Novo cliente precisa de atendimento ({tipo})!*\n\n📱 Número: {number}\n💬 Último assunto: {contexto}\n\nPor favor, entre em contato com o cliente."
+    
+    if tipo == "TÉCNICO":
+        send_message(NUMERO_TECNICO, aviso_equipe)
+        print(f"[TRANSFERÊNCIA] {number} -> Técnico (Sil)")
+    else:
+        send_message(NUMERO_GERENCIA, aviso_equipe)
+        print(f"[TRANSFERÊNCIA] {number} -> Gerência (Silvana)")
 
 def consultar_ia(pergunta):
     if not GEMINI_API_KEY:
@@ -71,7 +99,7 @@ def resposta_ia(number, pergunta):
     else:
         estado = estado_cliente.get(number, {}).get("estado", "inicio")
         if estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
-            send_message(number, "Recebido! ✅\nEm breve nossa equipe vai te responder.\n\nSe quiser voltar ao menu, digite *0*.")
+            send_message(number, "Recebido! ✅\nEm breve nossa equipe vai te responder.\n\nSe quiser ver o menu, digite *0*.")
         elif estado == "assistencia":
             submenu_assistencia(number)
         elif estado == "logistica":
@@ -111,6 +139,16 @@ def submenu_logistica(number):
 "*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
+def submenu_outros(number):
+    estado_cliente[number] = {"estado": "outros", "time": time.time()}
+    send_message(number,
+"Você escolheu *Outros assuntos*. 💬\n\n"
+"Com quem você gostaria de falar?\n\n"
+"*1* - Falar com Técnico (Sil)\n"
+"*2* - Falar com Gerência (Silvana)\n"
+"*0* - Voltar ao menu principal\n\n"
+"👉 *Responda com o número da opção desejada.*")
+
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
 
@@ -119,12 +157,20 @@ def responder(msg_text, number):
         estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
 
+    # Palavras-chave que pedem transferência para atendente (geral)
+    palavras_transferencia = ["atendente", "humano", "pessoa", "transferir", "falar com alguém", "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"]
+
     if texto in ["0", "menu", "início", "inicio", "voltar"]:
         menu_principal(number)
         return
 
     if texto in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]:
         menu_principal(number)
+        return
+
+    # Se o cliente pedir atendente em qualquer momento, manda pro submenu de outros assuntos
+    if any(palavra in texto for palavra in palavras_transferencia):
+        submenu_outros(number)
         return
 
     if estado == "inicio":
@@ -139,10 +185,7 @@ def responder(msg_text, number):
 "Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
 "Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
         elif texto == "4":
-            estado_cliente[number] = {"estado": "outros", "time": time.time()}
-            send_message(number,
-"Você escolheu *Outros assuntos*. 💬\n"
-"Como posso te ajudar hoje? Pode me contar o que você precisa.")
+            submenu_outros(number)
         else:
             resposta_ia(number, msg_text)
 
@@ -190,6 +233,14 @@ def responder(msg_text, number):
 "🔄 *Para Devoluções:*\n"
 "Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
 "Como posso te ajudar?")
+        else:
+            resposta_ia(number, msg_text)
+
+    elif estado == "outros":
+        if texto == "1":
+            transferir_para_equipe(number, msg_text, "TÉCNICO")
+        elif texto == "2":
+            transferir_para_equipe(number, msg_text, "GERÊNCIA")
         else:
             resposta_ia(number, msg_text)
 
