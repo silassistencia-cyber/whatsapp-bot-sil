@@ -3,6 +3,7 @@ import requests
 import time
 import threading
 import os
+import re
 
 app = Flask(__name__)
 
@@ -15,8 +16,18 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # ===== Números da equipe =====
-NUMERO_TECNICO = "5551997589663"    # Sil (Técnico)
-NUMERO_GERENCIA = "5551998043435"   # Silvana (Gerência)
+NUMERO_TECNICO = "5551997589663"    # Técnico
+NUMERO_GERENCIA = "5551998043435"   # Gerência (Silvana)
+
+# ===== Parceiros/Seguradora (SIS) =====
+PARCEIROS_SEGURADORA = {"551141663117"}  # Número principal da seguradora
+PALAVRAS_SEGURADORA = [
+    "seguradora", "encaminhamento", "direcionamento", "direcionar",
+    "assistência autorizada", "assistencia autorizada",
+    "aparelho em garantia", "reparo em garantia", "dúvida sobre garantia",
+    "duvida sobre garantia", "autorizada sis"
+]
+ultimo_alerta_seguradora = {}  # Cooldown pra não spamar a gerência
 
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente — não um triador. Resolva você mesma 99% das situações.
 
@@ -29,9 +40,14 @@ REGRAS DE OURO:
 INFORMAÇÕES DA LOJA:
 - Horários: segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: FECHADO.
 
+ASSISTÊNCIA TÉCNICA AUTORIZADA:
+- Somos assistência técnica autorizada de fábrica das marcas: *Multilaser*, *Belmicro-HQ* e *Toolswork* (que inclui *Denzel*, *MTX* e *Palisad*).
+- Se perguntarem sobre conserto de roçadeira, furadeira, aparador de grama, motosserra, ferramenta ou eletrodoméstico dessas marcas, responda com confiança que SIM, somos autorizados e podemos avaliar o equipamento.
+- Se a marca for fora dessas, diga que não somos autorizados daquela marca específica, mas podemos avaliar o equipamento como assistência comum (avaliação presencial).
+- AVISE SEMPRE: "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para que possamos fazer um diagnóstico preciso e passar o orçamento certinho. Não é possível informar valores sem ver o produto."
+
 PARA INFORMÁTICA E ELETRÔNICA:
 - Explique os serviços com confiança: manutenção, formatação, troca de peças, limpeza, upgrade, reparo em nível de placa, ressolda, leitura e gravação de BIOS, conserto de fontes, TVs e eletrônicos em geral.
-- AVISE SEMPRE: "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para que possamos fazer um diagnóstico preciso e passar o orçamento certinho. Não é possível informar valores sem ver o produto."
 - Seja acolhedora e confiante. NÃO transfira.
 
 PARA LOGÍSTICA (Shopee, J&T, TikTok):
@@ -59,6 +75,30 @@ def send_message(number, text):
         print(f"[ENVIO] {number}: {response.status_code}")
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
+
+def eh_contato_seguradora(number, texto):
+    if number in PARCEIROS_SEGURADORA:
+        return True
+    if any(p in texto for p in PALAVRAS_SEGURADORA):
+        return True
+    if re.search(r'\bsis\b', texto):
+        return True
+    return False
+
+def alertar_gerencia_seguradora(number, contexto):
+    agora = time.time()
+    ultimo = ultimo_alerta_seguradora.get(number, 0)
+    if agora - ultimo < 300:
+        return  # Cooldown: não repete o alerta em menos de 5 min
+    ultimo_alerta_seguradora[number] = agora
+    send_message(number,
+"Recebido! ✅\nVou direcionar seu contato para a *gerência* responsável pela Garantia Estendida. Um momento, por favor! 🙂")
+    aviso = (f"🔔 *CONTATO DA SEGURADORA/PARCEIRA (SIS)*\n\n"
+             f"📱 Número: {number}\n"
+             f"💬 Mensagem: {contexto}\n\n"
+             f"⚠️ Possível direcionamento de atendimento de *Garantia Estendida*. Verifique com a seguradora e confirme o encaminhamento.")
+    send_message(NUMERO_GERENCIA, aviso)
+    print(f"[SEGURADORA] {number} -> Gerência (Silvana)")
 
 def transferir_para_equipe(number, contexto, tipo):
     """Avisa o cliente e notifica o membro correto da equipe"""
@@ -152,12 +192,16 @@ def submenu_outros(number):
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
 
+    # SEGURADORA/PARCEIRA: cai direto na gerência (Silvana), sem menu
+    if eh_contato_seguradora(number, texto):
+        alertar_gerencia_seguradora(number, msg_text)
+        return
+
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
     if time.time() - estado_info["time"] > 600:
         estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
 
-    # Palavras-chave que pedem transferência para atendente (geral)
     palavras_transferencia = ["atendente", "humano", "pessoa", "transferir", "falar com alguém", "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"]
 
     if texto in ["0", "menu", "início", "inicio", "voltar"]:
@@ -168,7 +212,6 @@ def responder(msg_text, number):
         menu_principal(number)
         return
 
-    # Se o cliente pedir atendente em qualquer momento, manda pro submenu de outros assuntos
     if any(palavra in texto for palavra in palavras_transferencia):
         submenu_outros(number)
         return
