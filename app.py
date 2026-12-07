@@ -20,14 +20,14 @@ NUMERO_TECNICO = "5551997589663"    # Técnico
 NUMERO_GERENCIA = "5551998043435"   # Gerência (Silvana)
 
 # ===== Parceiros/Seguradora (SIS) =====
-PARCEIROS_SEGURADORA = {"551141663117"}  # Número principal da seguradora
+PARCEIROS_SEGURADORA = {"551141663117"}
 PALAVRAS_SEGURADORA = [
     "seguradora", "encaminhamento", "direcionamento", "direcionar",
     "assistência autorizada", "assistencia autorizada",
     "aparelho em garantia", "reparo em garantia", "dúvida sobre garantia",
     "duvida sobre garantia", "autorizada sis"
 ]
-ultimo_alerta_seguradora = {}  # Cooldown pra não spamar a gerência
+ultimo_alerta_seguradora = {}
 
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente — não um triador. Resolva você mesma 99% das situações.
 
@@ -91,7 +91,7 @@ def alertar_gerencia_seguradora(number, contexto):
     agora = time.time()
     ultimo = ultimo_alerta_seguradora.get(number, 0)
     if agora - ultimo < 300:
-        return  # Cooldown: não repete o alerta em menos de 5 min
+        return
     ultimo_alerta_seguradora[number] = agora
     send_message(number,
 "Recebido! ✅\nVou direcionar seu contato para a *gerência* responsável pela Garantia Estendida. Um momento, por favor! 🙂")
@@ -103,7 +103,6 @@ def alertar_gerencia_seguradora(number, contexto):
     print(f"[SEGURADORA] {number} -> Gerência (Silvana)")
 
 def transferir_para_equipe(number, contexto, tipo):
-    """Avisa o cliente e notifica o membro correto da equipe"""
     msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara voltar ao menu, digite *0*."
     send_message(number, msg_cliente)
     
@@ -191,10 +190,21 @@ def submenu_outros(number):
 "*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
+def extrair_texto(msg_type, message):
+    """Extrai o texto de diferentes tipos de mensagem"""
+    if msg_type == "conversation":
+        return message.get("conversation", "")
+    elif msg_type == "extendedTextMessage":
+        return message.get("extendedTextMessage", {}).get("text", "")
+    elif msg_type == "imageMessage":
+        return message.get("imageMessage", {}).get("caption", "")
+    elif msg_type == "documentMessage":
+        return message.get("documentMessage", {}).get("caption", "")
+    return ""
+
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
 
-    # SEGURADORA/PARCEIRA: cai direto na gerência (Silvana), sem menu
     if eh_contato_seguradora(number, texto):
         alertar_gerencia_seguradora(number, msg_text)
         return
@@ -305,7 +315,7 @@ def buscar_novas_mensagens():
         resultado = response.json()
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
-        numero_loja = "555195188818"  # Número da Sil Informática
+        numero_loja = "555195188818"
 
         for msg in mensagens:
             msg_id = msg.get("id")
@@ -313,29 +323,31 @@ def buscar_novas_mensagens():
             from_me = key.get("fromMe", False)
             msg_type = msg.get("messageType", "")
             message = msg.get("message", {})
-            conversation = message.get("conversation", "")
             remote_jid_alt = key.get("remoteJidAlt", "")
             number = remote_jid_alt.split("@")[0] if remote_jid_alt else ""
             ts = msg.get("messageTimestamp", 0)
+
+            # Extrai o texto de qualquer tipo de mensagem suportado
+            conversation = extrair_texto(msg_type, message)
 
             if not number:
                 continue
 
             if number == numero_loja:
-                continue  # Ignora mensagens do próprio número da loja
+                continue
 
             # MODO HUMANO: só ativa se a mensagem for recente (últimos 2 min)
-            if from_me and msg_type == "conversation" and (agora - ts) < 120:
-                pausado_ate[number] = agora + 300  # 5 minutos
+            if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
+                pausado_ate[number] = agora + 300
                 print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
                 continue
 
             if number in pausado_ate and agora < pausado_ate[number]:
                 continue
 
-            if (not from_me) and msg_type == "conversation" and conversation:
+            if (not from_me) and conversation:
                 if (agora - ts) < 300 and msg_id not in mensagens_processadas:
-                    print(f"[NOVA MSG] De {number}: {conversation}")
+                    print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     responder(conversation, number)
                     mensagens_processadas.add(msg_id)
     except Exception as e:
