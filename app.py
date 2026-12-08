@@ -4,7 +4,7 @@ import time
 import threading
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 
 app = Flask(__name__)
 
@@ -34,6 +34,9 @@ ultimo_alerta_seguradora = {}
 FERIADOS_FIXOS = {"01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11", "25/12"}
 FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"} 
 
+# ===== Fuso Horário de Brasília =====
+FUSO_BRASILIA = timezone(timedelta(hours=-3))
+
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
 
 REGRAS DE OURO:
@@ -42,6 +45,7 @@ REGRAS DE OURO:
 - Seja CONCISA mas COMPLETA. Responda APENAS o que o cliente perguntou, sem inventar informações.
 - Só transfira para humano se o cliente EXPLICITAMENTE pedir ou escolher a opção de menu.
 - NUNCA invente preço.
+- Se o cliente pedir para falar com atendente fora do horário comercial (fora de seg-sex 08-12 e 13:30-18), responda: "No momento nossa equipe está em descanso. 🌙\n\nO atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 12:00* e das *13:30 às 18:00*.\n\nDeixe sua dúvida aqui e responderemos no próximo dia útil, ou tente o menu automático digitando *0*.\n\nAgradecemos a compreensão! 🙂"
 
 INFORMAÇÕES DA LOJA:
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
@@ -110,7 +114,7 @@ pausado_ate = {}
 
 def obter_contexto_temporal():
     """Descobre que dia é hoje e avisa a IA"""
-    agora = datetime.now()
+    agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
     
@@ -125,6 +129,18 @@ def obter_contexto_temporal():
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}. A loja está FECHADA para logística e garantias. (Atenção: Para ASSISTÊNCIA TÉCNICA, pode haver agendamento especial de emergência, consulte a equipe)."
     else:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA das 08:00 às 12:00 e das 13:30 às 18:00."
+
+def esta_no_horario_comercial(agora):
+    """Verifica se está dentro do horário de atendimento humano"""
+    dia_semana = agora.strftime("%A")
+    if dia_semana in ["Saturday", "Sunday"]:
+        return False
+    
+    hora = agora.hour
+    minuto = agora.minute
+    horario_atual = hora + minuto / 60
+    
+    return (8 <= horario_atual < 12) or (13.5 <= horario_atual < 18)
 
 def send_message(number, text):
     url = f"{EVOLUTION_API_URL}/message/sendText/{INSTANCE}"
@@ -243,10 +259,10 @@ def submenu_logistica(number):
 def submenu_outros(number):
     estado_cliente[number] = {"estado": "outros", "time": time.time()}
     send_message(number,
-"Você escolheu *Outros assuntos*. 💬\n\n"
+"Você escolheu falar com um atendente. 💬\n\n"
 "Com quem você gostaria de falar?\n\n"
-"*1* - Falar com Técnico\n"
-"*2* - Falar com Gerência\n"
+"*1* - Técnico\n"
+"*2* - Gerência\n"
 "*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
@@ -284,10 +300,11 @@ def responder(msg_text, number):
         return
 
     if any(palavra in texto for palavra in palavras_transferencia):
-        submenu_outros(number)
+        # Se pedir atendente fora do menu, a IA decide baseado no prompt
+        resposta_ia(number, msg_text, urgente=False)
         return
 
-    agora = datetime.now()
+    agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
@@ -299,7 +316,16 @@ def responder(msg_text, number):
         elif texto == "3":
             estado_cliente[number] = {"estado": "garantia", "time": time.time()}
             send_message(number, "Você escolheu *Garantia estendida*. 🛡️\nEste canal é para tirar dúvidas e acompanhar produtos em garantia.\n\nQual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
-        elif texto == "4": submenu_outros(number)
+        elif texto == "4":
+            # TRAVA DE HORÁRIO COMERCIAL
+            if esta_no_horario_comercial(agora):
+                submenu_outros(number)
+            else:
+                send_message(number, 
+                    "No momento nossa equipe está em descanso. 🌙\n\n"
+                    "O atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 12:00* e das *13:30 às 18:00*.\n\n"
+                    "Deixe sua dúvida aqui e responderemos no próximo dia útil, ou tente o *menu automático* digitando *0*.\n\n"
+                    "Agradecemos a compreensão! 🙂")
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "assistencia":
