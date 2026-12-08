@@ -83,7 +83,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Para *Assistência Técnica*: seg-sex, 08:00 às 18:00.\nPara *Logística (Shopee/J&T)*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00.\nSábado e domingo: fechado."
 
 - "Eu consigo passar aí e pegar um pacote às 18:30?" / "Quero chegar aí às 18:10, da tempo?" / "Posso vir depois das 18?" / "Tem alguém até mais tarde?" / "E se eu chegar 18h10?" / "Consigo agora?" / "Preciso entregar um pacote agora, estão atendendo ainda?" / "Tá aberto ainda?" / "Dá tempo de ir aí agora?": 
-"Infelizmente não. O sistema da Shopee não permite bipar ou processar devoluções após as 18h, então não conseguimos registrar sua encomenda. Pedimos que venha até as 17:50 para garantir o atendimento. Agradecemos a compreensão! 🙂"
+"Infelizmente não. O sistema da Shopee e das transportadoras não permite bipar ou processar *nenhuma operação* (seja devolução, retirada ou envio de vendedor) após as 18h. Pedimos que venha até as 17:50 para garantir o atendimento. Agradecemos a compreensão! 🙂"
 
 - "Preciso retirar um pacote em nome de FULANO": 
 "Não é possível retirar apenas pelo nome. É obrigatório ter o *código PIN* do pacote. Mas qualquer pessoa pode retirar, basta ter o código PIN (pode ser um print enviado pelo dono)."
