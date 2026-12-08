@@ -216,7 +216,7 @@ def menu_principal(number):
 "*1* - Assistência Técnica\n"
 "*2* - Logística\n"
 "*3* - Garantia estendida\n"
-"*4* - Outros assuntos\n\n"
+"*4* - Falar de outros assuntos\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
 def submenu_assistencia(number):
