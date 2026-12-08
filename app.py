@@ -45,7 +45,7 @@ REGRAS DE OURO:
 - Seja CONCISA mas COMPLETA. Responda APENAS o que o cliente perguntou, sem inventar informações.
 - Só transfira para humano se o cliente EXPLICITAMENTE pedir ou escolher a opção de menu.
 - NUNCA invente preço.
-- Se o cliente pedir para falar com atendente fora do horário comercial, responda: "No momento nossa equipe está em descanso. 🌙\n\nO atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 18:00*.\n\nDeixe sua dúvida aqui e responderemos em breve, ou tente o menu automático digitando *0*.\n\nAgradecemos a compreensão! 🙂"
+- Se o cliente pedir para falar com atendente fora do horário comercial, responda: "No momento nossa equipe está fora do horário de atendimento. 🌙\n\nO atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 18:00*.\n\nDeixe sua dúvida aqui e responderemos em breve, ou tente o menu automático digitando *0*.\n\nAgradecemos a compreensão! 🙂"
 
 INFORMAÇÕES DA LOJA:
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
@@ -135,7 +135,7 @@ def obter_contexto_temporal():
     if eh_feriado:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA."
     elif dia_pt in ["sábado", "domingo"]:
-        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}. A loja está FECHADA para logística e garantias. (Atenção: Para ASSISTÊNCIA TÉCNICA, pode haver agendamento especial de emergência, consulte a equipe)."
+        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}. A loja está FECHADA para logística e garantias. (Atenção: Para ASSISTÊNCIA TÉCNICA, pode haver agendamento especial, consulte a equipe)."
     else:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA."
 
