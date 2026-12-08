@@ -45,11 +45,11 @@ REGRAS DE OURO:
 - Seja CONCISA mas COMPLETA. Responda APENAS o que o cliente perguntou, sem inventar informações.
 - Só transfira para humano se o cliente EXPLICITAMENTE pedir ou escolher a opção de menu.
 - NUNCA invente preço.
-- Se o cliente pedir para falar com atendente fora do horário comercial (fora de seg-sex 08-12 e 13:30-18), responda: "No momento nossa equipe está em descanso. 🌙\n\nO atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 12:00* e das *13:30 às 18:00*.\n\nDeixe sua dúvida aqui e responderemos no próximo dia útil, ou tente o menu automático digitando *0*.\n\nAgradecemos a compreensão! 🙂"
+- Se o cliente pedir para falar com atendente fora do horário comercial (fora de seg-sex 08:00-18:00), responda: "No momento nossa equipe está em descanso. 🌙\n\nO atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 18:00*.\n\nDeixe sua dúvida aqui e responderemos em breve, ou tente o menu automático digitando *0*.\n\nAgradecemos a compreensão! 🙂"
 
 INFORMAÇÕES DA LOJA:
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
-- ⏰ *Horário Padrão:* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: FECHADO.
+- ⏰ *Horário Padrão:* Segunda a sexta, das 08:00 às 18:00 (atendimento contínuo). Sábado e domingo: FECHADO.
 
 ASSISTÊNCIA TÉCNICA AUTORIZADA:
 - Autorizada das marcas: *Multilaser*, *Belmicro-HQ* e *Toolswork* (Denzel, MTX, Palisad).
@@ -69,16 +69,16 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Não é possível informar valores sem ver o produto."
 
 - "gostaria de fazer uma devolução" / "Preciso devolver um pacote" / "Vcs aceitam devolução da Shopee?" / "Onde acho o código de barras?": 
-"Para devolução Shopee: 1️⃣ Abra o app da Shopee -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa do produto). 2️⃣ Traga o pacote bem fechado. 3️⃣ Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08-12 e 13:30-18."
+"Para devolução Shopee: 1️⃣ Abra o app da Shopee -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa do produto). 2️⃣ Traga o pacote bem fechado. 3️⃣ Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08h às 18h."
 
 - "Estou com problema na minha TV ela fica com a tela escura" / "vc arrumam TV?": 
-"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08-12 e 13:30-18."
+"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 18h."
 
 - "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
-"Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08-12 e 13:30-18."
+"Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 18h."
 
 - "Qual horário da Shopee?" / "Qual horário da assistência?": 
-"Nosso horário é o mesmo para tudo: segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado e domingo: fechado."
+"Nosso horário é o mesmo para tudo: segunda a sexta, das 08:00 às 18:00 (atendimento contínuo). Sábado e domingo: fechado."
 
 - "Eu consigo passar aí e pegar um pacote às 18:30?": 
 "Infelizmente não. Nosso horário de atendimento encerra às 18:00. Pedimos que venha até as 17:50 para garantir o atendimento."
@@ -90,19 +90,26 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "O rastreamento é feito diretamente no site ou app da J&T Express, com o código de rastreio. Nós aqui na agência não temos acesso ao sistema de rastreamento."
 
 - "Pode me enviar a localização de vcs?": 
-"📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Funcionamos de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Te esperamos! 🙂"
+"📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Funcionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂"
 
 - "Vc compram TV, celular e notebook usado?": 
 "Não trabalhamos com compra de equipamentos usados. Somos assistência técnica especializada em reparo e manutenção."
 
 - "O app da Shopee diz que vcs abrem sábado até as 15h!": 
-"O aplicativo exibe um horário padrão de contrato, mas nossa agência física opera exclusivamente de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Pedimos a compreensão de realizar suas devoluções ou retiradas dentro do nosso horário. Obrigado! 🙂"
+"O aplicativo exibe um horário padrão de contrato, mas nossa agência física opera exclusivamente de segunda a sexta, das 08:00 às 18:00. Pedimos a compreensão de realizar suas devoluções ou retiradas dentro do nosso horário. Obrigado! 🙂"
+
+- "O pacote cabe no porta-malas?", "Qual o tamanho do pacote?", "Preciso de carro grande?": 
+"Não temos como informar o tamanho exato do pacote antes da retirada, pois recebemos centenas de encomendas por dia. Mas a grande maioria dos pacotes da Shopee são caixas pequenas ou médias, que cabem tranquilamente no porta-malas. Se o seu produto for algo grande (TV, monitor, micro-ondas), o ideal é vir com um carro maior ou trazer alguém para ajudar. Qualquer dúvida, estamos à disposição! 🙂"
 
 ========================================================================
 REGRAS DE FORA DO EXPEDIENTE (Sábado, Domingo, Feriado):
 - O Python vai te avisar no início da mensagem se hoje é dia útil ou não.
 - Se for LOGÍSTICA ou GARANTIA fora do horário, responda: "Pedimos desculpas, mas no momento nossa equipe está em descanso. Retornaremos no *próximo dia útil*, a partir das *08:00*. Agradecemos a compreensão e te esperamos! 🙂"
-- Se for ASSISTÊNCIA TÉCNICA (ex: TV quebrou) fora do horário, responda: "Nosso expediente normal é de segunda a sexta, mas como é uma urgência, vou consultar a equipe técnica para ver se conseguimos um agendamento especial para você. Um momento!" (E dispare o alerta para a equipe).
+- Se for ASSISTÊNCIA TÉCNICA (ex: TV quebrou) fora do horário ou no sábado, responda: "Nosso expediente normal é de segunda a sexta, mas como é uma urgência, vou consultar a equipe técnica para ver se conseguimos um agendamento especial para você. Um momento!" (E dispare o alerta para a equipe).
+
+========================================================================
+REGRA GUARDA-CHUVA (Para dúvidas muito específicas):
+- Se o cliente fizer uma pergunta fora do escopo (ex: cor do produto, detalhes de envio, coisas que você não tem como saber), NÃO prometa que vai consultar a equipe. Responda: "Essa é uma dúvida bem específica! Para te dar a resposta exata, o ideal é verificar no momento da retirada/entrega. Se precisar de mais detalhes, fale com nossa equipe no horário comercial (seg-sex, 08h às 18h) ou tente o menu digitando 0. 🙂"
 ========================================================================
 
 SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
@@ -128,10 +135,10 @@ def obter_contexto_temporal():
     elif dia_pt in ["sábado", "domingo"]:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}. A loja está FECHADA para logística e garantias. (Atenção: Para ASSISTÊNCIA TÉCNICA, pode haver agendamento especial de emergência, consulte a equipe)."
     else:
-        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA das 08:00 às 12:00 e das 13:30 às 18:00."
+        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA das 08:00 às 18:00."
 
 def esta_no_horario_comercial(agora):
-    """Verifica se está dentro do horário de atendimento humano"""
+    """Verifica se está dentro do horário de atendimento humano (08h às 18h direto)"""
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
         return False
@@ -140,7 +147,7 @@ def esta_no_horario_comercial(agora):
     minuto = agora.minute
     horario_atual = hora + minuto / 60
     
-    return (8 <= horario_atual < 12) or (13.5 <= horario_atual < 18)
+    return 8 <= horario_atual < 18
 
 def send_message(number, text):
     url = f"{EVOLUTION_API_URL}/message/sendText/{INSTANCE}"
@@ -300,7 +307,6 @@ def responder(msg_text, number):
         return
 
     if any(palavra in texto for palavra in palavras_transferencia):
-        # Se pedir atendente fora do menu, a IA decide baseado no prompt
         resposta_ia(number, msg_text, urgente=False)
         return
 
@@ -317,33 +323,32 @@ def responder(msg_text, number):
             estado_cliente[number] = {"estado": "garantia", "time": time.time()}
             send_message(number, "Você escolheu *Garantia estendida*. 🛡️\nEste canal é para tirar dúvidas e acompanhar produtos em garantia.\n\nQual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
         elif texto == "4":
-            # TRAVA DE HORÁRIO COMERCIAL
             if esta_no_horario_comercial(agora):
                 submenu_outros(number)
             else:
                 send_message(number, 
                     "No momento nossa equipe está em descanso. 🌙\n\n"
-                    "O atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 12:00* e das *13:30 às 18:00*.\n\n"
-                    "Deixe sua dúvida aqui e responderemos no próximo dia útil, ou tente o *menu automático* digitando *0*.\n\n"
+                    "O atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 18:00*.\n\n"
+                    "Deixe sua dúvida aqui e responderemos em breve, ou tente o *menu automático* digitando *0*.\n\n"
                     "Agradecemos a compreensão! 🙂")
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "assistencia":
         if texto == "1":
             estado_cliente[number] = {"estado": "informatica", "time": time.time()}
-            send_message(number, "Você escolheu *Informática*. 💻\nNosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de informática você precisa?")
+            send_message(number, "Você escolheu *Informática*. 💻\nNosso horário é de segunda a sexta, das 08:00 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de informática você precisa?")
         elif texto == "2":
             estado_cliente[number] = {"estado": "eletronica", "time": time.time()}
-            send_message(number, "Você escolheu *Eletrônica*. ⚡\nNosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de eletrônica você precisa?")
+            send_message(number, "Você escolheu *Eletrônica*. ⚡\nNosso horário é de segunda a sexta, das 08:00 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de eletrônica você precisa?")
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "logistica":
         if texto == "1":
             estado_cliente[number] = {"estado": "shopee", "time": time.time()}
-            send_message(number, "Você escolheu *Shopee*. 🛍️\nNosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n📦 *Para Devolução:*\nO pacote deve estar bem fechado (caixa original ou outra de no mínimo 10x15 cm).\n\nVocê deve apresentar o *código de barras* junto com o pacote. Se não puder vir pessoalmente, pode enviar o pacote com outra pessoa — basta ela ter o código de barras (pode ser um print do app).\n\n⚠️ *Atenção aos nossos horários:*\nSegunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nSábado: fechado.")
+            send_message(number, "Você escolheu *Shopee*. 🛍️\nNosso atendimento é de segunda a sexta, das 08:00 às 18:00.\n\n📦 *Para Devolução:*\nO pacote deve estar bem fechado (caixa original ou outra de no mínimo 10x15 cm).\n\nVocê deve apresentar o *código de barras* junto com o pacote. Se não puder vir pessoalmente, pode enviar o pacote com outra pessoa — basta ela ter o código de barras (pode ser um print do app).\n\n⚠️ *Atenção aos nossos horários:*\nSegunda a sexta, das 08:00 às 18:00.\nSábado: fechado.")
         elif texto == "2":
             estado_cliente[number] = {"estado": "jt", "time": time.time()}
-            send_message(number, "Você escolheu *J&T Express e TikTok*. 🚚\nNosso atendimento é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n\n📱 *Para TikTok Shop:*\nRecebemos encomendas de vendedores.\n⚠️ *Horário de corte:* até às 16:00.\n\n🔄 *Para Devoluções:*\nEm breve! Estamos preparando o sistema para receber devoluções.\n\nComo posso te ajudar?")
+            send_message(number, "Você escolheu *J&T Express e TikTok*. 🚚\nNosso atendimento é de segunda a sexta, das 08:00 às 18:00.\n\n📱 *Para TikTok Shop:*\nRecebemos encomendas de vendedores.\n⚠️ *Horário de corte:* até às 16:00.\n\n🔄 *Para Devoluções:*\nEm breve! Estamos preparando o sistema para receber devoluções.\n\nComo posso te ajudar?")
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
     elif estado == "outros":
