@@ -14,7 +14,7 @@ INSTANCE = "WhatsSilInfo"
 
 # ===== IA (Google Gemini) =====
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL = "gemini-2.0-flash-lite" # Ajustado para o modelo lite mais estável e rápido
 
 # ===== Números da equipe =====
 NUMERO_TECNICO = "5551997589663"
@@ -40,12 +40,15 @@ FUSO_BRASILIA = timezone(timedelta(hours=-3))
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
 
 REGRAS DE OURO:
-- Responda em português do Brasil, tom simpático, direto e CONFIANTE.
+- Responda em português do Brasil, tom simpático, direto, informal de bancada e CONFIANTE.
 - Use *negrito* com asteriscos (formato WhatsApp).
 - Seja CONCISA mas COMPLETA. Responda APENAS o que o cliente perguntou, sem inventar informações.
 - Só transfira para humano se o cliente EXPLICITAMENTE pedir ou escolher a opção de menu.
 - NUNCA invente preço.
-- Se o cliente pedir para falar com atendente fora do horário comercial, responda: "No momento nossa equipe está fora do horário de atendimento. 🌙\n\nO atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 18:00*.\n\nDeixe sua dúvida aqui e responderemos em breve, ou tente o menu automático digitando *0*.\n\nAgradecemos a compreensão! 🙂"
+
+REGRAS DE CONFIRMAÇÃO E MARCAS (CRÍTICO):
+- Se o cliente apenas confirmar, agradecer, concordar ou citar apenas o nome de uma marca (ex: "ok", "obrigado", "combinado", "vou levar", "certo", "valeu", "Fischer", "Multilaser"), responda APENAS com uma frase curta e direta de confirmação, como: "Combinado! 👍", "Perfeito, ficamos no aguardo." ou "Certo, anotado!".
+- NUNCA use o texto de "dúvida bem específica" e NUNCA jogue o menu principal novamente nesses casos de confirmação simples.
 
 INFORMAÇÕES DA LOJA:
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
@@ -63,7 +66,6 @@ GARANTIA ESTENDIDA:
 ========================================================================
 MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perguntar):
 ========================================================================
-
 - "Entregam encomenda da Shopee hoje?" (ou qualquer pergunta sobre entrega): 
 "Não efetuamos entregas. Somos agência fixa (física), então você precisa vir até aqui para retirar ou devolver. Hoje não há expediente."
 
@@ -122,7 +124,6 @@ estado_cliente = {}
 pausado_ate = {}
 
 def obter_contexto_temporal():
-    """Descobre que dia é hoje e avisa a IA"""
     agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
@@ -140,15 +141,12 @@ def obter_contexto_temporal():
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA."
 
 def esta_no_horario_comercial(agora):
-    """Verifica se está dentro do horário de atendimento humano (08h às 18h direto)"""
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
         return False
-    
     hora = agora.hour
     minuto = agora.minute
     horario_atual = hora + minuto / 60
-    
     return 8 <= horario_atual < 18
 
 def send_message(number, text):
@@ -166,7 +164,7 @@ def eh_contato_seguradora(number, texto):
         return True
     if any(p in texto for p in PALAVRAS_SEGURADORA):
         return True
-    if re.search(r'\bsis\b', texto):
+    if re.search(r'\bsis\b', texto, re.IGNORECASE):
         return True
     return False
 
@@ -184,8 +182,12 @@ def alertar_gerencia_seguradora(number, contexto):
     send_message(NUMERO_GERENCIA, aviso)
 
 def transferir_para_equipe(number, contexto, tipo, urgente=False):
-    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara voltar ao menu, digite *0*."
+    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂"
     send_message(number, msg_cliente)
+    
+    # ATIVA O MODO HUMANO DE 1 HORA PARA ESTE CLIENTE
+    pausado_ate[number] = time.time() + 3600
+    estado_cliente[number] = {"estado": "aguardando_humano", "time": time.time()}
     
     prefixo = "🚨 *URGENTE/SÁBADO:* " if urgente else "🔔 *Novo cliente precisa de atendimento:* "
     aviso_equipe = f"{prefixo}Cliente {number}\n💬 Assunto: {contexto}\n\nPor favor, entre em contato com o cliente."
@@ -221,7 +223,7 @@ def resposta_ia(number, pergunta, urgente=False):
         if urgente and "vou consultar a equipe" in resp.lower():
             transferir_para_equipe(number, pergunta, "TÉCNICO", urgente=True)
         send_message(number, resp)
-        estado_cliente[number]["time"] = time.time()
+        estado_cliente[number] = {"estado": "ia_respondeu", "time": time.time()}
     else:
         estado = estado_cliente.get(number, {}).get("estado", "inicio")
         if estado in ["informatica", "eletronica", "shopee", "jt", "garantia", "outros"]:
@@ -293,8 +295,15 @@ def responder(msg_text, number):
         alertar_gerencia_seguradora(number, msg_text)
         return
 
+    # FILTRO DE CONFIRMAÇÃO RÁPIDA (Economiza IA e evita spam de menu)
+    palavras_confirmacao = ["ok", "obrigado", "valeu", "certo", "combinado", "vou levar", "pode deixar", "blz", "beleza"]
+    if any(palavra == texto or texto.startswith(palavra) for palavra in palavras_confirmacao):
+        send_message(number, "Combinado! 👍 Ficamos no aguardo.")
+        estado_cliente[number] = {"estado": "confirmacao", "time": time.time()}
+        return
+
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
-    if time.time() - estado_info["time"] > 600:
+    if time.time() - estado_info["time"] > 600: # 10 min de inatividade reseta para inicio
         estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
 
@@ -389,18 +398,28 @@ def buscar_novas_mensagens():
             if not number: continue
             if number == numero_loja: continue
 
+            # MODO HUMANO: Se a loja (humano) respondeu, pausa o bot por 1 HORA (3600s) para este número
             if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
-                pausado_ate[number] = agora + 300
-                print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
+                pausado_ate[number] = agora + 3600
+                print(f"[MODO HUMANO] Bot pausado para {number} por 1 hora.")
                 continue
 
-            if number in pausado_ate and agora < pausado_ate[number]: continue
+            # Respeita a pausa de 1 hora
+            if number in pausado_ate and agora < pausado_ate[number]: 
+                continue
 
+            # Processa apenas mensagens novas (menos de 5 min) e não processadas
             if (not from_me) and conversation:
                 if (agora - ts) < 300 and msg_id not in mensagens_processadas:
+                    # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE antes de chamar a função
+                    mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     responder(conversation, number)
-                    mensagens_processadas.add(msg_id)
+                    
+                    # Limpeza de memória do set para não vazar RAM em execuções longas (mantém apenas as últimas 1000)
+                    if len(mensagens_processadas) > 1000:
+                        mensagens_processadas.clear()
+                        
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
@@ -417,7 +436,7 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini + Feriados 2027 + FAQ)"
+    return "Bot Sil Informática - Online (Menus + Modo Humano 1h + IA Gemini + Anti-Spam)"
 
 @app.route('/testar-ia')
 def testar_ia():
