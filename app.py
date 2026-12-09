@@ -14,7 +14,7 @@ INSTANCE = "WhatsSilInfo"
 
 # ===== IA (Google Gemini) =====
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-2.0-flash-lite"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # ===== Números da equipe =====
 NUMERO_TECNICO = "5551997589663"
