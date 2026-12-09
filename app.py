@@ -14,7 +14,7 @@ INSTANCE = "WhatsSilInfo"
 
 # ===== IA (Google Gemini) =====
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-2.0-flash-lite" # Ajustado para o modelo lite mais estável e rápido
+GEMINI_MODEL = "gemini-2.0-flash-lite"
 
 # ===== Números da equipe =====
 NUMERO_TECNICO = "5551997589663"
@@ -47,7 +47,7 @@ REGRAS DE OURO:
 - NUNCA invente preço.
 
 REGRAS DE CONFIRMAÇÃO E MARCAS (CRÍTICO):
-- Se o cliente apenas confirmar, agradecer, concordar ou citar apenas o nome de uma marca (ex: "ok", "obrigado", "combinado", "vou levar", "certo", "valeu", "Fischer", "Multilaser"), responda APENAS com uma frase curta e direta de confirmação, como: "Combinado! 👍", "Perfeito, ficamos no aguardo." ou "Certo, anotado!".
+- Se o cliente apenas confirmar, agradecer, concordar ou citar apenas o nome de uma marca de forma isolada (ex: "ok", "obrigado", "combinado", "vou levar", "certo", "valeu", "fechou", "Fischer", "Multilaser"), responda APENAS com uma frase curta e direta de confirmação, como: "Combinado! 👍", "Perfeito, ficamos no aguardo." ou "Certo, anotado!".
 - NUNCA use o texto de "dúvida bem específica" e NUNCA jogue o menu principal novamente nesses casos de confirmação simples.
 
 INFORMAÇÕES DA LOJA:
@@ -295,12 +295,22 @@ def responder(msg_text, number):
         alertar_gerencia_seguradora(number, msg_text)
         return
 
-    # FILTRO DE CONFIRMAÇÃO RÁPIDA (Economiza IA e evita spam de menu)
-    palavras_confirmacao = ["ok", "obrigado", "valeu", "certo", "combinado", "vou levar", "pode deixar", "blz", "beleza"]
-    if any(palavra == texto or texto.startswith(palavra) for palavra in palavras_confirmacao):
+    # =================================================================
+    # FILTRO INTELIGENTE DE CONFIRMAÇÃO (Escalável)
+    # Usa "raízes" de palavras para pegar variações (ex: "obrig" pega "obrigado", "obrigada")
+    # =================================================================
+    raizes_confirmacao = ["ok", "obrig", "valeu", "certo", "combin", "levar", "deix", "blz", "beleza", "fech", "tamo", "show"]
+    eh_confirmacao_simples = any(raiz in texto for raiz in raizes_confirmacao)
+    
+    # Se for mensagem muito curta (< 15 chars), sem ponto de interrogação e não for número, 
+    # é 99% de chance de ser só um "ok" ou nome solto (ex: "Fischer").
+    eh_curto_sem_pergunta = len(texto) < 15 and "?" not in msg_text and not texto.isdigit()
+
+    if eh_confirmacao_simples or eh_curto_sem_pergunta:
         send_message(number, "Combinado! 👍 Ficamos no aguardo.")
         estado_cliente[number] = {"estado": "confirmacao", "time": time.time()}
         return
+    # =================================================================
 
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
     if time.time() - estado_info["time"] > 600: # 10 min de inatividade reseta para inicio
@@ -436,7 +446,7 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (Menus + Modo Humano 1h + IA Gemini + Anti-Spam)"
+    return "Bot Sil Informática - Online (Menus + Modo Humano 1h + IA Gemini + Filtro Inteligente)"
 
 @app.route('/testar-ia')
 def testar_ia():
