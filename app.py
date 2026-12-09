@@ -110,14 +110,17 @@ REGRAS DE FORA DO EXPEDIENTE (Sábado, Domingo, Feriado):
 - Se for ASSISTÊNCIA TÉCNICA (ex: TV quebrou) fora do horário ou no sábado, responda: "Nosso expediente normal é de segunda a sexta, mas como é uma urgência, vou consultar a equipe técnica para ver se conseguimos um agendamento especial para você. Um momento!" (E dispare o alerta para a equipe).
 
 ========================================================================
-REGRA GUARDA-CHUVA (Para dúvidas muito específicas):
-- Se o cliente fizer uma pergunta fora do escopo, NÃO prometa que vai consultar a equipe. Responda: "Essa é uma dúvida bem específica! Para te dar a resposta exata, o ideal é verificar no momento da retirada/entrega. Se precisar de mais detalhes, fale com nossa equipe no horário comercial ou tente o menu digitando 0. 🙂"
+REGRAS DE CONFIRMAÇÃO E PALAVRAS SOLTAS (ANTI-ROBÔ):
+- Se o cliente apenas concordar, agradecer ou confirmar que vai levar o equipamento (ex: "ok", "vou levar", "obrigado", "beleza", "entendi", "sim", "combinado"), NÃO use textos longos. Responda apenas: "Perfeito! Te esperamos aqui. Qualquer dúvida, digite *0* para voltar ao menu. 🙂"
+- Se o cliente mandar apenas o nome de uma marca ou palavra solta (ex: "Fischer", "Multilaser", "TV"), NÃO use a resposta de "dúvida específica". Em vez disso, reconheça a marca e pergunte qual é o defeito. Exemplo: "Ok, trabalhamos com *Fischer* (ou assistência comum para ela). Qual é o defeito que está apresentando? Traga para avaliarmos. Nosso horário: seg-sex, 08h às 18h."
+- Se o cliente fizer uma pergunta MUITO específica e fora do escopo (que não se encaixe em nenhuma regra acima), responda de forma curta e simpática: "Essa dúvida é bem específica! O ideal é verificar pessoalmente quando você trouxer o equipamento. Se precisar de mais detalhes, fale com nossa equipe no horário comercial ou digite *0* para o menu. 🙂"
 ========================================================================
 
 SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
 """
 
 mensagens_processadas = set()
+processando = set() # TRAVA ANTI-SPAM
 estado_cliente = {}
 pausado_ate = {}
 
@@ -363,7 +366,7 @@ def responder(msg_text, number):
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
 def buscar_novas_mensagens():
-    global mensagens_processadas
+    global mensagens_processadas, processando
     url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
     headers = {"apikey": API_KEY, "Content-Type": "application/json"}
     data = {"where": {}, "limit": 20}
@@ -397,10 +400,15 @@ def buscar_novas_mensagens():
             if number in pausado_ate and agora < pausado_ate[number]: continue
 
             if (not from_me) and conversation:
-                if (agora - ts) < 300 and msg_id not in mensagens_processadas:
-                    print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
-                    responder(conversation, number)
+                # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE e trava o número
+                if (agora - ts) < 300 and msg_id not in mensagens_processadas and number not in processando:
                     mensagens_processadas.add(msg_id)
+                    processando.add(number)
+                    print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
+                    try:
+                        responder(conversation, number)
+                    finally:
+                        processando.remove(number) # Destrava o número após responder
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
