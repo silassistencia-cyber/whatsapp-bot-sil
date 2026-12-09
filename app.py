@@ -185,7 +185,6 @@ def transferir_para_equipe(number, contexto, tipo, urgente=False):
     msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂"
     send_message(number, msg_cliente)
     
-    # ATIVA O MODO HUMANO DE 1 HORA PARA ESTE CLIENTE
     pausado_ate[number] = time.time() + 3600
     estado_cliente[number] = {"estado": "aguardando_humano", "time": time.time()}
     
@@ -304,26 +303,30 @@ def responder(msg_text, number):
         return
 
     # =================================================================
-    # 2. FILTRO INTELIGENTE DE CONFIRMAÇÃO (Escalável)
-    # Usa "raízes" de palavras para pegar variações (ex: "obrig" pega "obrigado", "obrigada")
+    # 2. PEGAR O ESTADO ATUAL DO CLIENTE
     # =================================================================
-    raizes_confirmacao = ["ok", "obrig", "valeu", "certo", "combin", "levar", "deix", "blz", "beleza", "fech", "tamo", "show"]
-    eh_confirmacao_simples = any(raiz in texto for raiz in raizes_confirmacao)
-    
-    # Se for mensagem muito curta (< 15 chars), sem ponto de interrogação e não for número, 
-    # é 99% de chance de ser só um "ok" ou nome solto (ex: "Fischer").
-    eh_curto_sem_pergunta = len(texto) < 15 and "?" not in msg_text and not texto.isdigit()
-
-    if eh_confirmacao_simples or eh_curto_sem_pergunta:
-        send_message(number, "Combinado! 👍 Ficamos no aguardo.")
-        estado_cliente[number] = {"estado": "confirmacao", "time": time.time()}
-        return
-    # =================================================================
-
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
     if time.time() - estado_info["time"] > 600: # 10 min de inatividade reseta para inicio
         estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
+
+    # =================================================================
+    # 3. FILTRO INTELIGENTE DE CONFIRMAÇÃO (SÓ ATIVA FORA DE SUBMENUS ABERTOS)
+    # Se o bot perguntou "qual equipamento?", a gente NÃO corta a resposta.
+    # =================================================================
+    submenus_abertos = ["informatica", "eletronica", "shopee", "jt", "garantia"]
+    
+    if estado not in submenus_abertos:
+        raizes_confirmacao = ["ok", "obrig", "valeu", "certo", "combin", "levar", "deix", "blz", "beleza", "fech", "tamo", "show"]
+        eh_confirmacao_simples = any(raiz in texto for raiz in raizes_confirmacao)
+        
+        eh_curto_sem_pergunta = len(texto) < 15 and "?" not in msg_text and not texto.isdigit()
+
+        if eh_confirmacao_simples or eh_curto_sem_pergunta:
+            send_message(number, "Combinado! 👍 Ficamos no aguardo.")
+            estado_cliente[number] = {"estado": "confirmacao", "time": time.time()}
+            return
+    # =================================================================
 
     palavras_transferencia = ["atendente", "humano", "pessoa", "transferir", "falar com alguém", "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"]
 
@@ -425,12 +428,10 @@ def buscar_novas_mensagens():
             # Processa apenas mensagens novas (menos de 5 min) e não processadas
             if (not from_me) and conversation:
                 if (agora - ts) < 300 and msg_id not in mensagens_processadas:
-                    # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE antes de chamar a função
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     responder(conversation, number)
                     
-                    # Limpeza de memória do set para não vazar RAM em execuções longas (mantém apenas as últimas 1000)
                     if len(mensagens_processadas) > 1000:
                         mensagens_processadas.clear()
                         
