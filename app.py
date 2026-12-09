@@ -331,9 +331,10 @@ def responder(msg_text, number):
                 submenu_outros(number)
             else:
                 send_message(number, 
-                    "No momento nossa equipe está em descanso. 🌙\n\n"
-                    "O atendimento humano funciona apenas de *segunda a sexta*, das *08:00 às 18:00*.\n\n"
-                    "Deixe sua dúvida aqui e responderemos em breve, ou tente o *menu automático* digitando *0*.\n\n"
+                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\n"         
+                    "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
+                    "Mas pode deixar seu recado ou adiantar o assunto aqui! Assim que a equipe retornar, a gente já entra em contato.\n\n"
+                    "Nosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\n"
                     "Agradecemos a compreensão! 🙂")
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
