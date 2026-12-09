@@ -120,7 +120,6 @@ SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
 """
 
 mensagens_processadas = set()
-processando = set() # TRAVA ANTI-SPAM
 estado_cliente = {}
 pausado_ate = {}
 
@@ -366,7 +365,7 @@ def responder(msg_text, number):
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
 def buscar_novas_mensagens():
-    global mensagens_processadas, processando
+    global mensagens_processadas
     url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
     headers = {"apikey": API_KEY, "Content-Type": "application/json"}
     data = {"where": {}, "limit": 20}
@@ -400,15 +399,11 @@ def buscar_novas_mensagens():
             if number in pausado_ate and agora < pausado_ate[number]: continue
 
             if (not from_me) and conversation:
-                # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE e trava o número
-                if (agora - ts) < 300 and msg_id not in mensagens_processadas and number not in processando:
+                if (agora - ts) < 300 and msg_id not in mensagens_processadas:
+                    # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE antes de chamar a IA
                     mensagens_processadas.add(msg_id)
-                    processando.add(number)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
-                    try:
-                        responder(conversation, number)
-                    finally:
-                        processando.remove(number) # Destrava o número após responder
+                    responder(conversation, number)
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
