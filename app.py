@@ -296,7 +296,15 @@ def responder(msg_text, number):
         return
 
     # =================================================================
-    # FILTRO INTELIGENTE DE CONFIRMAÇÃO (Escalável)
+    # 1. VERIFICAR SAUDAÇÕES PRIMEIRO (abre o menu)
+    # =================================================================
+    saudacoes = ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]
+    if any(saudacao in texto for saudacao in saudacoes):
+        menu_principal(number)
+        return
+
+    # =================================================================
+    # 2. FILTRO INTELIGENTE DE CONFIRMAÇÃO (Escalável)
     # Usa "raízes" de palavras para pegar variações (ex: "obrig" pega "obrigado", "obrigada")
     # =================================================================
     raizes_confirmacao = ["ok", "obrig", "valeu", "certo", "combin", "levar", "deix", "blz", "beleza", "fech", "tamo", "show"]
@@ -320,10 +328,6 @@ def responder(msg_text, number):
     palavras_transferencia = ["atendente", "humano", "pessoa", "transferir", "falar com alguém", "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"]
 
     if texto in ["0", "menu", "início", "inicio", "voltar"]:
-        menu_principal(number)
-        return
-
-    if texto in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]:
         menu_principal(number)
         return
 
