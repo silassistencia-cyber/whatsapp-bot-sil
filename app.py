@@ -125,11 +125,6 @@ REGRAS DE CONFIRMAÇÃO E PALAVRAS SOLTAS (ANTI-ROBÔ):
 SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
 """
 
-# Prompt específico para transcrição de áudio
-TRANSCREVE_PROMPT = """Transcreva o áudio abaixo exatamente como foi dito, em português do Brasil. 
-Se não conseguir entender, responda apenas: [NÃO_ENTENDI]
-Não adicione comentários, apenas a transcrição."""
-
 mensagens_processadas = set()
 ids_enviados = set()
 estado_cliente = {}
@@ -204,7 +199,7 @@ def alertar_gerencia_seguradora(number, contexto):
     send_message(NUMERO_GERENCIA, aviso)
 
 def transferir_para_equipe(number, contexto, tipo, urgente=False):
-    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\nPara voltar ao menu, digite *0*."
+    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\n🎙️ *Pode enviar áudios aqui no chat que nossa equipe vai ouvir!*\n\nPara voltar ao menu, digite *0*."
     send_message(number, msg_cliente)
     
     prefixo = "🚨 *URGENTE/SÁBADO:* " if urgente else "🔔 *Novo cliente precisa de atendimento:* "
@@ -293,6 +288,7 @@ def submenu_outros(number):
 "*1* - Técnico\n"
 "*2* - Gerência\n"
 "*0* - Voltar ao menu principal\n\n"
+"🎙️ *A partir daqui você pode enviar áudios!* Nossa equipe vai ouvir e te responder.\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
 def extrair_texto(msg_type, message, msg_id=""):
@@ -395,7 +391,7 @@ def buscar_novas_mensagens():
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
         numero_loja = "555195188818"
-             
+
         for msg in mensagens:
             msg_id = msg.get("key", {}).get("id") or msg.get("id")
             key = msg.get("key", {})
@@ -431,7 +427,8 @@ def buscar_novas_mensagens():
                     if conversation.startswith("[AUDIO:"):
                         send_message(number,
                             "Olá! Desculpas, mas no momento eu ainda não consigo ouvir áudios. 🎙️\n\n"
-                            "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
+                            "💡 *Dica:* Se preferir, escolha a opção *4 - Falar com atendente* e lá você pode enviar áudios que nossa equipe vai ouvir!\n\n"
+                            "Ou, se preferir digitar, escolha uma opção abaixo:\n\n"
                             "*1* - Assistência Técnica\n"
                             "*2* - Logística\n"
                             "*3* - Garantia estendida\n"
