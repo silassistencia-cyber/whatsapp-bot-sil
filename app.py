@@ -174,7 +174,8 @@ def send_message(number, text):
 def baixar_midia(message_id):
     """Baixa o arquivo de mídia da Evolution API e retorna (base64, mime_type)"""
     try:
-        url = f"{EVOLUTION_API_URL}/message/media/{message_id}"
+        # URL correta com a instância
+        url = f"{EVOLUTION_API_URL}/message/media/{INSTANCE}/{message_id}"
         headers = {"apikey": API_KEY}
         response = requests.get(url, headers=headers, timeout=30)
         if response.status_code == 200:
@@ -183,7 +184,7 @@ def baixar_midia(message_id):
             print(f"[MÍDIA] Baixada: {len(response.content)} bytes, tipo={mime}")
             return b64, mime
         else:
-            print(f"[MÍDIA ERRO] {response.status_code}")
+            print(f"[MÍDIA ERRO] {response.status_code}: {response.text[:200]}")
             return None, None
     except Exception as e:
         print(f"[MÍDIA ERRO] {e}")
