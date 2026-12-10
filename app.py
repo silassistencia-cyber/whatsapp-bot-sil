@@ -308,7 +308,7 @@ def responder(msg_text, number):
         alertar_gerencia_seguradora(number, msg_text)
         return
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
-    if time.time() - estado_info["time"] > 600:
+    if time.time() - estado_info["time"] > 10800:
         estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
     palavras_transferencia = [
