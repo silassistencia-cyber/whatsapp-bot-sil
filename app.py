@@ -145,7 +145,7 @@ def obter_contexto_temporal():
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA."
 
 def esta_no_horario_comercial(agora):
-    """Verifica se está dentro do horário de atendimento humano (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!)"""
+    """Verifica se está dentro do horário de atendimento humano (08h às 18h)"""
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
         return False
@@ -289,6 +289,8 @@ def extrair_texto(msg_type, message):
         return message.get("imageMessage", {}).get("caption", "")
     elif msg_type == "documentMessage":
         return message.get("documentMessage", {}).get("caption", "")
+    elif msg_type in ["audioMessage", "pttMessage"]:
+        return "[AUDIO]"
     return ""
 
 def responder(msg_text, number):
@@ -334,7 +336,7 @@ def responder(msg_text, number):
                 submenu_outros(number)
             else:
                 send_message(number, 
-                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\n"         
+                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\n"
                     "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
                     "Mas pode deixar seu recado ou adiantar o assunto aqui! Assim que a equipe retornar, a gente já entra em contato.\n\n"
                     "Agradecemos a compreensão! 🙂")
@@ -406,7 +408,17 @@ def buscar_novas_mensagens():
                     # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE antes de chamar a IA
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
-                    responder(conversation, number)
+                    if conversation == "[AUDIO]":
+                        send_message(number,
+"Oi! 🎙️ No momento eu ainda não consigo ouvir áudios.\n\n"
+"Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
+"*1* - Assistência Técnica\n"
+"*2* - Logística\n"
+"*3* - Garantia estendida\n"
+"*4* - Falar com atendente\n\n"
+"👉 *Responda com o número da opção desejada.*")
+                    else:
+                        responder(conversation, number)
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
