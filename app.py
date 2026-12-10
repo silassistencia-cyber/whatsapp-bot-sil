@@ -13,15 +13,12 @@ EVOLUTION_API_URL = "https://pool-evolution-api-001.cloud.pageup.dev.br"
 API_KEY = "c31cdb2d4e5ab4751342ca31e7debeb2"
 INSTANCE = "WhatsSilInfo"
 
-# ===== IA (Google Gemini) =====
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
-# ===== Números da equipe =====
 NUMERO_TECNICO = "5551997589663"
 NUMERO_GERENCIA = "5551998043435"
 
-# ===== Parceiros/Seguradora =====
 PARCEIROS_SEGURADORA = {"551141663117"}
 PALAVRAS_SEGURADORA = [
     "seguradora", "encaminhamento", "direcionamento", "direcionar",
@@ -31,11 +28,9 @@ PALAVRAS_SEGURADORA = [
 ]
 ultimo_alerta_seguradora = {}
 
-# ===== FERIADOS =====
 FERIADOS_FIXOS = {"01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11", "25/12"}
-FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"} 
+FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"}
 
-# ===== Fuso Horário de Brasília =====
 FUSO_BRASILIA = timezone(timedelta(hours=-3))
 
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
@@ -131,16 +126,16 @@ estado_cliente = {}
 pausado_ate = {}
 
 def obter_contexto_temporal():
-    """Descobre que dia é hoje e avisa a IA"""
     agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
-    
-    dias_pt = {"Monday": "segunda-feira", "Tuesday": "terça-feira", "Wednesday": "quarta-feira", "Thursday": "quinta-feira", "Friday": "sexta-feira", "Saturday": "sábado", "Sunday": "domingo"}
+    dias_pt = {
+        "Monday": "segunda-feira", "Tuesday": "terça-feira",
+        "Wednesday": "quarta-feira", "Thursday": "quinta-feira",
+        "Friday": "sexta-feira", "Saturday": "sábado", "Sunday": "domingo"
+    }
     dia_pt = dias_pt.get(dia_semana, dia_semana)
-    
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
-    
     if eh_feriado:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA."
     elif dia_pt in ["sábado", "domingo"]:
@@ -149,15 +144,12 @@ def obter_contexto_temporal():
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA."
 
 def esta_no_horario_comercial(agora):
-    """Verifica se está dentro do horário de atendimento humano (08h às 18h)"""
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
         return False
-    
     hora = agora.hour
     minuto = agora.minute
     horario_atual = hora + minuto / 60
-    
     return 8 <= horario_atual < 18
 
 def send_message(number, text):
@@ -199,12 +191,15 @@ def alertar_gerencia_seguradora(number, contexto):
     send_message(NUMERO_GERENCIA, aviso)
 
 def transferir_para_equipe(number, contexto, tipo, urgente=False):
-    msg_cliente = "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\n🎙️ *Pode enviar áudios aqui no chat que nossa equipe vai ouvir!*\n\nPara voltar ao menu, digite *0*."
+    msg_cliente = (
+        "Ok! Vou encaminhar seu contato. ⚠️ *Atenção:* Devido à demanda, "
+        "nossa resposta pode não ser imediata. Agradecemos a compreensão! 🙂\n\n"
+        "🎙️ *Pode enviar áudios aqui no chat que nossa equipe vai ouvir!*\n\n"
+        "Para voltar ao menu, digite *0*."
+    )
     send_message(number, msg_cliente)
-    
     prefixo = "🚨 *URGENTE/SÁBADO:* " if urgente else "🔔 *Novo cliente precisa de atendimento:* "
     aviso_equipe = f"{prefixo}Cliente {number}\n💬 Assunto: {contexto}\n\nPor favor, entre em contato com o cliente."
-    
     if tipo == "TÉCNICO":
         send_message(NUMERO_TECNICO, aviso_equipe)
     else:
@@ -213,10 +208,8 @@ def transferir_para_equipe(number, contexto, tipo, urgente=False):
 def consultar_ia(pergunta):
     if not GEMINI_API_KEY:
         return None
-    
     contexto_temporal = obter_contexto_temporal()
     pergunta_completa = f"{contexto_temporal}\n\nPergunta do cliente: {pergunta}"
-    
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
@@ -251,45 +244,50 @@ def resposta_ia(number, pergunta, urgente=False):
 def menu_principal(number):
     estado_cliente[number] = {"estado": "inicio", "time": time.time()}
     send_message(number,
-"Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
-"Como posso te ajudar hoje?\n\n"
-"*1* - Assistência Técnica\n"
-"*2* - Logística\n"
-"*3* - Garantia estendida\n"
-"*4* - Falar com atendente\n\n"
-"👉 *Responda com o número da opção desejada.*")
+        "Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
+        "Como posso te ajudar hoje?\n\n"
+        "*1* - Assistência Técnica\n"
+        "*2* - Logística\n"
+        "*3* - Garantia estendida\n"
+        "*4* - Falar com atendente\n\n"
+        "👉 *Responda com o número da opção desejada.*"
+    )
 
 def submenu_assistencia(number):
     estado_cliente[number] = {"estado": "assistencia", "time": time.time()}
     send_message(number,
-"Você escolheu *Assistência Técnica*. 🔧\n\n"
-"Qual tipo de assistência você precisa?\n\n"
-"*1* - Informática\n"
-"*2* - Eletrônica\n"
-"*0* - Voltar ao menu principal\n\n"
-"👉 *Responda com o número da opção desejada.*")
+        "Você escolheu *Assistência Técnica*. 🔧\n\n"
+        "Qual tipo de assistência você precisa?\n\n"
+        "*1* - Informática\n"
+        "*2* - Eletrônica\n"
+        "*0* - Voltar ao menu principal\n\n"
+        "👉 *Responda com o número da opção desejada.*"
+    )
 
 def submenu_logistica(number):
     estado_cliente[number] = {"estado": "logistica", "time": time.time()}
     send_message(number,
-"Você escolheu *Logística*. 📦\n\n"
-"Atendemos coleta e despacho de encomendas.\n\n"
-"Qual transportadora você precisa?\n\n"
-"*1* - Shopee\n"
-"*2* - J&T Express e TikTok\n"
-"*0* - Voltar ao menu principal\n\n"
-"👉 *Responda com o número da opção desejada.*")
+        "Você escolheu *Logística*. 📦\n\n"
+        "Atendemos coleta e despacho de encomendas.\n\n"
+        "Qual transportadora você precisa?\n\n"
+        "*1* - Shopee\n"
+        "*2* - J&T Express e TikTok\n"
+        "*0* - Voltar ao menu principal\n\n"
+        "👉 *Responda com o número da opção desejada.*"
+    )
 
 def submenu_outros(number):
     estado_cliente[number] = {"estado": "outros", "time": time.time()}
     send_message(number,
-"Você escolheu falar com um atendente. 💬\n\n"
-"Com quem você gostaria de falar?\n\n"
-"*1* - Técnico\n"
-"*2* - Gerência\n"
-"*0* - Voltar ao menu principal\n\n"
-"🎙️ *A partir daqui você pode enviar áudios!* Nossa equipe vai ouvir e te responder.\n\n"
-"👉 *Responda com o número da opção desejada.*")
+        "Você escolheu falar com um atendente. 💬\n\n"
+        "Com quem você gostaria de falar?\n\n"
+        "*1* - Técnico\n"
+        "*2* - Gerência\n"
+        "*0* - Voltar ao menu principal\n\n"
+        "🎙️ *A partir daqui você pode enviar áudios!* "
+        "Nossa equipe vai ouvir e te responder.\n\n"
+        "👉 *Responda com o número da opção desejada.*"
+    )
 
 def extrair_texto(msg_type, message, msg_id=""):
     if msg_type == "conversation":
@@ -306,30 +304,26 @@ def extrair_texto(msg_type, message, msg_id=""):
 
 def responder(msg_text, number):
     texto = msg_text.lower().strip()
-
     if eh_contato_seguradora(number, texto):
         alertar_gerencia_seguradora(number, msg_text)
         return
-
     estado_info = estado_cliente.get(number, {"estado": "inicio", "time": 0})
     if time.time() - estado_info["time"] > 600:
         estado_info["estado"] = "inicio"
     estado = estado_info["estado"]
-
-    palavras_transferencia = ["atendente", "humano", "pessoa", "transferir", "falar com alguém", "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"]
-
+    palavras_transferencia = [
+        "atendente", "humano", "pessoa", "transferir", "falar com alguém",
+        "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"
+    ]
     if texto in ["0", "menu", "início", "inicio", "voltar"]:
         menu_principal(number)
         return
-
     if texto in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]:
         menu_principal(number)
         return
-
     if any(palavra in texto for palavra in palavras_transferencia):
         resposta_ia(number, msg_text, urgente=False)
         return
-
     agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
@@ -341,44 +335,84 @@ def responder(msg_text, number):
         elif texto == "2": submenu_logistica(number)
         elif texto == "3":
             estado_cliente[number] = {"estado": "garantia", "time": time.time()}
-            send_message(number, "Você escolheu *Garantia estendida*. 🛡️\nEste canal é para tirar dúvidas e acompanhar produtos em garantia.\n\nQual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?")
+            send_message(number,
+                "Você escolheu *Garantia estendida*. 🛡️\n"
+                "Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
+                "Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?"
+            )
         elif texto == "4":
             if esta_no_horario_comercial(agora):
                 submenu_outros(number)
             else:
-                send_message(number, 
+                send_message(number,
                     "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\n"
                     "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
-                    "Mas pode deixar seu recado ou adiantar o assunto aqui! Assim que a equipe retornar, a gente já entra em contato.\n\n"
-                    "Agradecemos a compreensão! 🙂")
-        else: resposta_ia(number, msg_text, urgente=fora_expediente)
-
+                    "Mas pode deixar seu recado ou adiantar o assunto aqui! "
+                    "Assim que a equipe retornar, a gente já entra em contato.\n\n"
+                    "Agradecemos a compreensão! 🙂"
+                )
+        else:
+            resposta_ia(number, msg_text, urgente=fora_expediente)
     elif estado == "assistencia":
         if texto == "1":
             estado_cliente[number] = {"estado": "informatica", "time": time.time()}
-            send_message(number, "Você escolheu *Informática*. 💻\nNosso horário é de segunda a sexta, das 08:00 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de informática você precisa?")
+            send_message(number,
+                "Você escolheu *Informática*. 💻\n"
+                "Nosso horário é de segunda a sexta, das 08:00 às 18:00.\n"
+                "Aos sábados, fechado.\n\n"
+                "Qual equipamento ou serviço de informática você precisa?"
+            )
         elif texto == "2":
             estado_cliente[number] = {"estado": "eletronica", "time": time.time()}
-            send_message(number, "Você escolheu *Eletrônica*. ⚡\nNosso horário é de segunda a sexta, das 08:00 às 18:00.\nAos sábados, fechado.\n\nQual equipamento ou serviço de eletrônica você precisa?")
-        else: resposta_ia(number, msg_text, urgente=fora_expediente)
-
+            send_message(number,
+                "Você escolheu *Eletrônica*. ⚡\n"
+                "Nosso horário é de segunda a sexta, das 08:00 às 18:00.\n"
+                "Aos sábados, fechado.\n\n"
+                "Qual equipamento ou serviço de eletrônica você precisa?"
+            )
+        else:
+            resposta_ia(number, msg_text, urgente=fora_expediente)
     elif estado == "logistica":
         if texto == "1":
             estado_cliente[number] = {"estado": "shopee", "time": time.time()}
-            send_message(number, "Você escolheu *Shopee*. 🛍️\n\n📦 *Para Devolução:*\nO pacote deve estar bem fechado (caixa original ou outra de no mínimo 10x15 cm).\n\nVocê deve apresentar o *código de barras* junto com o pacote. Se não puder vir pessoalmente, pode enviar o pacote com outra pessoa — basta ela ter o código de barras (pode ser um print do app).\n\n⚠️ *Atenção aos nossos horários:*\nSegunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nSábado: fechado.")
+            send_message(number,
+                "Você escolheu *Shopee*. 🛍️\n\n"
+                "📦 *Para Devolução:*\n"
+                "O pacote deve estar bem fechado (caixa original ou outra de no mínimo 10x15 cm).\n\n"
+                "Você deve apresentar o *código de barras* junto com o pacote. "
+                "Se não puder vir pessoalmente, pode enviar o pacote com outra pessoa — "
+                "basta ela ter o código de barras (pode ser um print do app).\n\n"
+                "⚠️ *Atenção aos nossos horários:*\n"
+                "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
+                "Sábado: fechado."
+            )
         elif texto == "2":
             estado_cliente[number] = {"estado": "jt", "time": time.time()}
-            send_message(number, "Você escolheu *J&T Express e TikTok*. 🚚\n\n📱 *Para TikTok Shop:*\nRecebemos encomendas de vendedores.\n⚠️ *Horário de corte:* até às 16:00.\n\n🔄 *Para Devoluções:*\nEm breve! Estamos preparando o sistema para receber devoluções.\n\n⚠️ *Atenção aos nossos horários:*\nSegunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\nSábado: fechado.")
-        else: resposta_ia(number, msg_text, urgente=fora_expediente)
-
+            send_message(number,
+                "Você escolheu *J&T Express e TikTok*. 🚚\n\n"
+                "📱 *Para TikTok Shop:*\n"
+                "Recebemos encomendas de vendedores.\n"
+                "⚠️ *Horário de corte:* até às 16:00.\n\n"
+                "🔄 *Para Devoluções:*\n"
+                "Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
+                "⚠️ *Atenção aos nossos horários:*\n"
+                "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
+                "Sábado: fechado."
+            )
+        else:
+            resposta_ia(number, msg_text, urgente=fora_expediente)
     elif estado == "outros":
-        if texto == "1": transferir_para_equipe(number, msg_text, "TÉCNICO")
-        elif texto == "2": transferir_para_equipe(number, msg_text, "GERÊNCIA")
-        else: resposta_ia(number, msg_text, urgente=fora_expediente)
-
+        if texto == "1":
+            transferir_para_equipe(number, msg_text, "TÉCNICO")
+        elif texto == "2":
+            transferir_para_equipe(number, msg_text, "GERÊNCIA")
+        else:
+            resposta_ia(number, msg_text, urgente=fora_expediente)
     else:
-        if texto in ["1", "2", "3", "4"]: menu_principal(number)
-        else: resposta_ia(number, msg_text, urgente=fora_expediente)
+        if texto in ["1", "2", "3", "4"]:
+            menu_principal(number)
+        else:
+            resposta_ia(number, msg_text, urgente=fora_expediente)
 
 def buscar_novas_mensagens():
     global mensagens_processadas
@@ -402,38 +436,54 @@ def buscar_novas_mensagens():
             number = remote_jid.split("@")[0] if remote_jid else ""
             ts = msg.get("messageTimestamp", 0)
 
-            # IGNORA mensagens que o próprio bot enviou
             if msg_id in ids_enviados:
                 continue
 
             conversation = extrair_texto(msg_type, message, msg_id)
 
-            if not number: 
+            if not number:
                 continue
-            if number == numero_loja: continue
+            if number == numero_loja:
+                continue
 
             if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
                 pausado_ate[number] = agora + 300
                 print(f"[MODO HUMANO] Bot pausado para {number} por 5 min.")
                 continue
 
-            if number in pausado_ate and agora < pausado_ate[number]: continue
+            if number in pausado_ate and agora < pausado_ate[number]:
+                continue
 
             if (not from_me) and conversation:
                 if (agora - ts) < 300 and msg_id not in mensagens_processadas:
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
-                    
+
                     if conversation.startswith("[AUDIO:"):
-                        send_message(number,
-                            "Olá! Desculpas, mas no momento eu ainda não consigo ouvir áudios. 🎙️\n\n"
-                            "💡 *Dica:* Se preferir, escolha a opção *4 - Falar com atendente* e lá você pode enviar áudios que nossa equipe vai ouvir!\n\n"
-                            "Ou, se preferir digitar, escolha uma opção abaixo:\n\n"
-                            "*1* - Assistência Técnica\n"
-                            "*2* - Logística\n"
-                            "*3* - Garantia estendida\n"
-                            "*4* - Falar com atendente\n\n"
-                            "👉 *Responda com o número da opção desejada.*")
+                        estado_atual = estado_cliente.get(number, {}).get("estado", "inicio")
+
+                        if estado_atual == "outros":
+                            send_message(number,
+                                "Áudio recebido! 🎙️ Nossa equipe vai ouvir e te responder em breve. "
+                                "Obrigado! 🙂\n\nPara voltar ao menu, digite *0*."
+                            )
+                            send_message(NUMERO_GERENCIA,
+                                f"🎙️ *ÁUDIO RECEBIDO* do cliente {number}\n\n"
+                                f"O cliente enviou um áudio após escolher falar com atendente. "
+                                f"Por favor, ouça e responda no chat."
+                            )
+                        else:
+                            send_message(number,
+                                "Olá! Desculpas, mas no momento eu ainda não consigo ouvir áudios. 🎙️\n\n"
+                                "💡 *Dica:* Se preferir, escolha a opção *4 - Falar com atendente* "
+                                "e lá você pode enviar áudios que nossa equipe vai ouvir!\n\n"
+                                "Ou, se preferir digitar, escolha uma opção abaixo:\n\n"
+                                "*1* - Assistência Técnica\n"
+                                "*2* - Logística\n"
+                                "*3* - Garantia estendida\n"
+                                "*4* - Falar com atendente\n\n"
+                                "👉 *Responda com o número da opção desejada.*"
+                            )
                     else:
                         responder(conversation, number)
     except Exception as e:
