@@ -143,7 +143,7 @@ def obter_contexto_temporal():
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA."
 
 def esta_no_horario_comercial(agora):
-    """Verifica se está dentro do horário de atendimento humano (08h às 18h direto)"""
+    """Verifica se está dentro do horário de atendimento humano (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!)"""
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
         return False
