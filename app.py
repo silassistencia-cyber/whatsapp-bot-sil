@@ -6,6 +6,7 @@ import os
 import re
 from datetime import datetime, timezone, timedelta
 
+
 app = Flask(__name__)
 
 EVOLUTION_API_URL = "https://pool-evolution-api-001.cloud.pageup.dev.br"
@@ -49,7 +50,7 @@ REGRAS DE OURO:
 
 INFORMAÇÕES DA LOJA:
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
-- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 18:00 (atendimento contínuo).
+- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 18:00 (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
 - ⏰ *Horário Logística (Shopee/J&T):* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.
 - Sábado e domingo: FECHADO.
 
