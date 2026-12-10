@@ -410,7 +410,7 @@ def buscar_novas_mensagens():
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     if conversation == "[AUDIO]":
                         send_message(number,
-"Oi! 🎙️ No momento eu ainda não consigo ouvir áudios.\n\n"
+"Olá! Desculpas, mas no momento eu ainda não consigo ouvir áudios.\n\n"
 "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
 "*1* - Assistência Técnica\n"
 "*2* - Logística\n"
