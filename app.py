@@ -395,9 +395,7 @@ def buscar_novas_mensagens():
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
         numero_loja = "555195188818"
-        
-        print(f"[DEBUG] API retornou {len(mensagens)} mensagens")
-
+             
         for msg in mensagens:
             msg_id = msg.get("key", {}).get("id") or msg.get("id")
             key = msg.get("key", {})
