@@ -477,6 +477,11 @@ def buscar_novas_mensagens():
         mensagens = resultado.get("messages", {}).get("records", [])
         agora = time.time()
         numero_loja = "555195188818"
+        
+        # DEBUG: mostra quantas mensagens vieram
+        print(f"[DEBUG] API retornou {len(mensagens)} mensagens")
+        if mensagens:
+            print(f"[DEBUG] Primeira msg: {mensagens[0]}")
 
         for msg in mensagens:
             msg_id = msg.get("key", {}).get("id") or msg.get("id")
@@ -490,7 +495,9 @@ def buscar_novas_mensagens():
 
             conversation = extrair_texto(msg_type, message, msg_id)
 
-            if not number: continue
+            if not number: 
+                print(f"[DEBUG] Sem número! remoteJidAlt='{remote_jid_alt}'")
+                continue
             if number == numero_loja: continue
 
             if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
@@ -502,11 +509,9 @@ def buscar_novas_mensagens():
 
             if (not from_me) and conversation:
                 if (agora - ts) < 300 and msg_id not in mensagens_processadas:
-                    # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE antes de chamar a IA
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     
-                    # Detecta áudio pelo marcador [AUDIO:id]
                     if conversation.startswith("[AUDIO:"):
                         audio_id = conversation.replace("[AUDIO:", "").replace("]", "")
                         processar_audio(audio_id, number)
