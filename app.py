@@ -4,8 +4,8 @@ import time
 import threading
 import os
 import re
+import base64
 from datetime import datetime, timezone, timedelta
-
 
 app = Flask(__name__)
 
@@ -122,6 +122,11 @@ REGRAS DE CONFIRMAÇÃO E PALAVRAS SOLTAS (ANTI-ROBÔ):
 SEMPRE que fizer sentido, ofereça no final: "Para voltar ao menu, digite *0*."
 """
 
+# Prompt específico para transcrição de áudio
+TRANSCREVE_PROMPT = """Transcreva o áudio abaixo exatamente como foi dito, em português do Brasil. 
+Se não conseguir entender, responda apenas: [NÃO_ENTENDI]
+Não adicione comentários, apenas a transcrição."""
+
 mensagens_processadas = set()
 estado_cliente = {}
 pausado_ate = {}
@@ -165,6 +170,57 @@ def send_message(number, text):
         print(f"[ENVIO] {number}: {response.status_code}")
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
+
+def baixar_midia(message_id):
+    """Baixa o arquivo de mídia da Evolution API e retorna (base64, mime_type)"""
+    try:
+        url = f"{EVOLUTION_API_URL}/message/media/{message_id}"
+        headers = {"apikey": API_KEY}
+        response = requests.get(url, headers=headers, timeout=30)
+        if response.status_code == 200:
+            mime = response.headers.get("Content-Type", "audio/ogg; codecs=opus")
+            b64 = base64.b64encode(response.content).decode("utf-8")
+            print(f"[MÍDIA] Baixada: {len(response.content)} bytes, tipo={mime}")
+            return b64, mime
+        else:
+            print(f"[MÍDIA ERRO] {response.status_code}")
+            return None, None
+    except Exception as e:
+        print(f"[MÍDIA ERRO] {e}")
+        return None, None
+
+def transcrever_audio(base64_audio, mime_type):
+    """Envia o áudio pro Gemini e retorna a transcrição"""
+    if not GEMINI_API_KEY or not base64_audio:
+        return None
+    
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "systemInstruction": {"parts": [{"text": TRANSCREVE_PROMPT}]},
+        "contents": [{
+            "role": "user",
+            "parts": [{
+                "inline_data": {
+                    "mime_type": mime_type,
+                    "data": base64_audio
+                }
+            }]
+        }]
+    }
+    try:
+        r = requests.post(url, json=payload, timeout=60)
+        if r.status_code == 200:
+            data = r.json()
+            texto = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            if "[NÃO_ENTENDI]" in texto.upper():
+                return None
+            return texto
+        else:
+            print(f"[TRANSCRIÇÃO ERRO] {r.status_code}: {r.text[:200]}")
+            return None
+    except Exception as e:
+        print(f"[TRANSCRIÇÃO ERRO] {e}")
+        return None
 
 def eh_contato_seguradora(number, texto):
     if number in PARCEIROS_SEGURADORA:
@@ -280,7 +336,7 @@ def submenu_outros(number):
 "*0* - Voltar ao menu principal\n\n"
 "👉 *Responda com o número da opção desejada.*")
 
-def extrair_texto(msg_type, message):
+def extrair_texto(msg_type, message, msg_id=""):
     if msg_type == "conversation":
         return message.get("conversation", "")
     elif msg_type == "extendedTextMessage":
@@ -290,7 +346,8 @@ def extrair_texto(msg_type, message):
     elif msg_type == "documentMessage":
         return message.get("documentMessage", {}).get("caption", "")
     elif msg_type in ["audioMessage", "pttMessage"]:
-        return "[AUDIO]"
+        # Retorna marcador com o ID da mensagem para baixar depois
+        return f"[AUDIO:{msg_id}]"
     return ""
 
 def responder(msg_text, number):
@@ -369,6 +426,38 @@ def responder(msg_text, number):
         if texto in ["1", "2", "3", "4"]: menu_principal(number)
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
+def processar_audio(msg_id, number):
+    """Baixa o áudio, transcreve e processa como texto"""
+    print(f"[ÁUDIO] Baixando mídia {msg_id} para {number}...")
+    b64, mime = baixar_midia(msg_id)
+    if not b64:
+        send_message(number,
+            "Olá! Desculpas, mas não consegui baixar o áudio. 🎙️\n\n"
+            "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
+            "*1* - Assistência Técnica\n"
+            "*2* - Logística\n"
+            "*3* - Garantia estendida\n"
+            "*4* - Falar com atendente\n\n"
+            "👉 *Responda com o número da opção desejada.*")
+        return
+    
+    print(f"[ÁUDIO] Transcrevendo via Gemini...")
+    transcricao = transcrever_audio(b64, mime)
+    if not transcricao:
+        send_message(number,
+            "Olá! Desculpas, mas não consegui entender o áudio. 🎙️\n\n"
+            "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
+            "*1* - Assistência Técnica\n"
+            "*2* - Logística\n"
+            "*3* - Garantia estendida\n"
+            "*4* - Falar com atendente\n\n"
+            "👉 *Responda com o número da opção desejada.*")
+        return
+    
+    print(f"[ÁUDIO] Transcrição: '{transcricao}'")
+    # Processa a transcrição como se fosse texto digitado
+    responder(transcricao, number)
+
 def buscar_novas_mensagens():
     global mensagens_processadas
     url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
@@ -391,7 +480,7 @@ def buscar_novas_mensagens():
             number = remote_jid_alt.split("@")[0] if remote_jid_alt else ""
             ts = msg.get("messageTimestamp", 0)
 
-            conversation = extrair_texto(msg_type, message)
+            conversation = extrair_texto(msg_type, message, msg_id)
 
             if not number: continue
             if number == numero_loja: continue
@@ -408,15 +497,11 @@ def buscar_novas_mensagens():
                     # TRAVA ANTI-SPAM: Marca como processada IMEDIATAMENTE antes de chamar a IA
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
-                    if conversation == "[AUDIO]":
-                        send_message(number,
-"Olá! Desculpas, mas no momento eu ainda não consigo ouvir áudios.\n\n"
-"Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
-"*1* - Assistência Técnica\n"
-"*2* - Logística\n"
-"*3* - Garantia estendida\n"
-"*4* - Falar com atendente\n\n"
-"👉 *Responda com o número da opção desejada.*")
+                    
+                    # Detecta áudio pelo marcador [AUDIO:id]
+                    if conversation.startswith("[AUDIO:"):
+                        audio_id = conversation.replace("[AUDIO:", "").replace("]", "")
+                        processar_audio(audio_id, number)
                     else:
                         responder(conversation, number)
     except Exception as e:
@@ -435,7 +520,7 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini + Feriados 2027 + FAQ)"
+    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini + Áudio + Feriados 2027 + FAQ)"
 
 @app.route('/testar-ia')
 def testar_ia():
