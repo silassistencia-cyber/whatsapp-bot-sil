@@ -92,7 +92,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "O rastreamento é feito diretamente no site ou app da J&T Express, com o código de rastreio. Nós aqui na agência não temos acesso ao sistema de rastreamento."
 
 - "Pode me enviar a localização de vcs?": 
-"📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Funcionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂"
+" Funcionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂. 📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho)."
 
 - "Vc compram TV, celular e notebook usado?": 
 "Não trabalhamos com compra de equipamentos usados. Somos assistência técnica especializada em reparo e manutenção."
