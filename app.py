@@ -64,6 +64,8 @@ GARANTIA ESTENDIDA:
 ========================================================================
 MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perguntar):
 ========================================================================
+- "alguma sucata eletrônica para coletarmos?" / "vocs tem lixo eletrônico?" / "coleta de sucata": 
+"Olá! No momento não temos nada separado para coleta, mas vamos guardar seu contato e avisar quando tivermos um volume bom de sucata eletrônica. Obrigado pela parceria! ♻️"
 
 - "Entregam encomenda da Shopee hoje?" (ou qualquer pergunta sobre entrega): 
 "Não efetuamos entregas. Somos agência fixa (física), então você precisa vir até aqui para retirar ou devolver. Hoje não há expediente."
