@@ -175,34 +175,42 @@ def send_message(number, text):
         print(f"[ENVIO ERRO] {e}")
 
 def baixar_midia(message_id, number=""):
-    """Baixa o arquivo de mídia da Evolution API v2 e retorna (base64, mime_type)"""
+    """Tenta baixar mídia por múltiplos métodos"""
     try:
-        # Tenta o endpoint /message/base64 com number no body
+        # Método 1: /message/base64 com number
         url = f"{EVOLUTION_API_URL}/message/base64/{INSTANCE}"
         headers = {"apikey": API_KEY, "Content-Type": "application/json"}
         data = {"id": message_id}
         if number:
             data["number"] = number
         
-        print(f"[MÍDIA] Tentando baixar ID={message_id} number={number}")
+        print(f"[MÍDIA] Tentando método 1: ID={message_id}")
         response = requests.post(url, json=data, headers=headers, timeout=30)
-        
-        print(f"[MÍDIA] Status: {response.status_code}")
-        print(f"[MÍDIA] Resposta: {response.text[:500]}")
         
         if response.status_code == 200:
             resultado = response.json()
             b64 = resultado.get("base64", "")
             if b64:
-                mime = "audio/ogg; codecs=opus"
-                print(f"[MÍDIA] Sucesso! {len(b64)} chars")
-                return b64, mime
-            else:
-                print(f"[MÍDIA] Sem base64 no retorno")
-                return None, None
-        else:
-            print(f"[MÍDIA] Erro {response.status_code}")
-            return None, None
+                print(f"[MÍDIA] Sucesso método 1!")
+                return b64, "audio/ogg; codecs=opus"
+        
+        print(f"[MÍDIA] Método 1 falhou: {response.status_code}")
+        
+        # Método 2: /message/media (endpoint antigo)
+        url2 = f"{EVOLUTION_API_URL}/message/media/{INSTANCE}/{message_id}"
+        headers2 = {"apikey": API_KEY}
+        
+        print(f"[MÍDIA] Tentando método 2...")
+        response2 = requests.get(url2, headers=headers2, timeout=30)
+        
+        if response2.status_code == 200:
+            b64 = base64.b64encode(response2.content).decode("utf-8")
+            print(f"[MÍDIA] Sucesso método 2!")
+            return b64, response2.headers.get("Content-Type", "audio/ogg; codecs=opus")
+        
+        print(f"[MÍDIA] Método 2 falhou: {response2.status_code}")
+        return None, None
+        
     except Exception as e:
         print(f"[MÍDIA ERRO] {e}")
         return None, None
