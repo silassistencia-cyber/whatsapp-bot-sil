@@ -174,43 +174,38 @@ def send_message(number, text):
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
 
-def baixar_midia(message_id, number=""):
-    """Tenta baixar mídia por múltiplos métodos"""
+def baixar_midia(message_id, number="", url_whatsapp=""):
+    """Tenta baixar mídia direto do WhatsApp ou pela Evolution API"""
     try:
-        # Método 1: /message/base64 com number
+        # Método 1: Baixar direto da URL do WhatsApp (se tiver)
+        if url_whatsapp:
+            print(f"[MÍDIA] Tentando baixar direto do WhatsApp...")
+            headers_whats = {"User-Agent": "WhatsApp/2.23.24.76"}
+            response = requests.get(url_whatsapp, headers=headers_whats, timeout=30)
+            if response.status_code == 200:
+                b64 = base64.b64encode(response.content).decode("utf-8")
+                print(f"[MÍDIA] Sucesso via WhatsApp direto! {len(b64)} chars")
+                return b64, "audio/ogg; codecs=opus"
+            else:
+                print(f"[MÍDIA] WhatsApp direto falhou: {response.status_code}")
+        
+        # Método 2: Evolution API /message/base64
+        print(f"[MÍDIA] Tentando Evolution API base64...")
         url = f"{EVOLUTION_API_URL}/message/base64/{INSTANCE}"
         headers = {"apikey": API_KEY, "Content-Type": "application/json"}
         data = {"id": message_id}
         if number:
             data["number"] = number
-        
-        print(f"[MÍDIA] Tentando método 1: ID={message_id}")
         response = requests.post(url, json=data, headers=headers, timeout=30)
-        
         if response.status_code == 200:
             resultado = response.json()
             b64 = resultado.get("base64", "")
             if b64:
-                print(f"[MÍDIA] Sucesso método 1!")
+                print(f"[MÍDIA] Sucesso via Evolution API!")
                 return b64, "audio/ogg; codecs=opus"
         
-        print(f"[MÍDIA] Método 1 falhou: {response.status_code}")
-        
-        # Método 2: /message/media (endpoint antigo)
-        url2 = f"{EVOLUTION_API_URL}/message/media/{INSTANCE}/{message_id}"
-        headers2 = {"apikey": API_KEY}
-        
-        print(f"[MÍDIA] Tentando método 2...")
-        response2 = requests.get(url2, headers=headers2, timeout=30)
-        
-        if response2.status_code == 200:
-            b64 = base64.b64encode(response2.content).decode("utf-8")
-            print(f"[MÍDIA] Sucesso método 2!")
-            return b64, response2.headers.get("Content-Type", "audio/ogg; codecs=opus")
-        
-        print(f"[MÍDIA] Método 2 falhou: {response2.status_code}")
+        print(f"[MÍDIA] Todos os métodos falharam")
         return None, None
-        
     except Exception as e:
         print(f"[MÍDIA ERRO] {e}")
         return None, None
