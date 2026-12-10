@@ -508,7 +508,7 @@ def buscar_novas_mensagens():
             msg_type = msg.get("messageType", "")
             message = msg.get("message", {})
             # Tenta múltiplos campos pra pegar o número
-            remote_jid = key.get("remoteJid") or key.get("remoteJidAlt", "")
+            remote_jid = key.get("remoteJidAlt", "") or key.get("remoteJid", "")
             number = remote_jid.split("@")[0] if remote_jid else ""
             ts = msg.get("messageTimestamp", 0)
 
