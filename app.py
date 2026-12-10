@@ -131,6 +131,7 @@ Se não conseguir entender, responda apenas: [NÃO_ENTENDI]
 Não adicione comentários, apenas a transcrição."""
 
 mensagens_processadas = set()
+ids_enviados = set()
 estado_cliente = {}
 pausado_ate = {}
 
@@ -171,77 +172,14 @@ def send_message(number, text):
     try:
         response = requests.post(url, json=data, headers=headers, timeout=10)
         print(f"[ENVIO] {number}: {response.status_code}")
+        try:
+            sent_id = response.json().get("key", {}).get("id", "")
+            if sent_id:
+                ids_enviados.add(sent_id)
+        except:
+            pass
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
-
-def baixar_midia(message_id, number="", url_whatsapp=""):
-    """Tenta baixar mídia direto do WhatsApp ou pela Evolution API"""
-    try:
-        # Método 1: Baixar direto da URL do WhatsApp (se tiver)
-        if url_whatsapp:
-            print(f"[MÍDIA] Tentando baixar direto do WhatsApp...")
-            headers_whats = {"User-Agent": "WhatsApp/2.23.24.76"}
-            response = requests.get(url_whatsapp, headers=headers_whats, timeout=30)
-            if response.status_code == 200:
-                b64 = base64.b64encode(response.content).decode("utf-8")
-                print(f"[MÍDIA] Sucesso via WhatsApp direto! {len(b64)} chars")
-                return b64, "audio/ogg; codecs=opus"
-            else:
-                print(f"[MÍDIA] WhatsApp direto falhou: {response.status_code}")
-        
-        # Método 2: Evolution API /message/base64
-        print(f"[MÍDIA] Tentando Evolution API base64...")
-        url = f"{EVOLUTION_API_URL}/message/base64/{INSTANCE}"
-        headers = {"apikey": API_KEY, "Content-Type": "application/json"}
-        data = {"id": message_id}
-        if number:
-            data["number"] = number
-        response = requests.post(url, json=data, headers=headers, timeout=30)
-        if response.status_code == 200:
-            resultado = response.json()
-            b64 = resultado.get("base64", "")
-            if b64:
-                print(f"[MÍDIA] Sucesso via Evolution API!")
-                return b64, "audio/ogg; codecs=opus"
-        
-        print(f"[MÍDIA] Todos os métodos falharam")
-        return None, None
-    except Exception as e:
-        print(f"[MÍDIA ERRO] {e}")
-        return None, None
-
-def transcrever_audio(base64_audio, mime_type):
-    """Envia o áudio pro Gemini e retorna a transcrição"""
-    if not GEMINI_API_KEY or not base64_audio:
-        return None
-    
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
-    payload = {
-        "systemInstruction": {"parts": [{"text": TRANSCREVE_PROMPT}]},
-        "contents": [{
-            "role": "user",
-            "parts": [{
-                "inline_data": {
-                    "mime_type": mime_type,
-                    "data": base64_audio
-                }
-            }]
-        }]
-    }
-    try:
-        r = requests.post(url, json=payload, timeout=60)
-        if r.status_code == 200:
-            data = r.json()
-            texto = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            if "[NÃO_ENTENDI]" in texto.upper():
-                return None
-            return texto
-        else:
-            print(f"[TRANSCRIÇÃO ERRO] {r.status_code}: {r.text[:200]}")
-            return None
-    except Exception as e:
-        print(f"[TRANSCRIÇÃO ERRO] {e}")
-        return None
 
 def eh_contato_seguradora(number, texto):
     if number in PARCEIROS_SEGURADORA:
@@ -367,7 +305,6 @@ def extrair_texto(msg_type, message, msg_id=""):
     elif msg_type == "documentMessage":
         return message.get("documentMessage", {}).get("caption", "")
     elif msg_type in ["audioMessage", "pttMessage"]:
-        # Retorna marcador com o ID da mensagem para baixar depois
         return f"[AUDIO:{msg_id}]"
     return ""
 
@@ -447,38 +384,6 @@ def responder(msg_text, number):
         if texto in ["1", "2", "3", "4"]: menu_principal(number)
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
-def processar_audio(msg_id, number, url_whatsapp=""):
-    """Baixa o áudio, transcreve e processa como texto"""
-    print(f"[ÁUDIO] Baixando mídia {msg_id} para {number}...")
-    b64, mime = baixar_midia(msg_id, number, url_whatsapp)
-    if not b64:
-        send_message(number,
-            "Olá! Desculpas, mas não consegui baixar o áudio. 🎙️\n\n"
-            "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
-            "*1* - Assistência Técnica\n"
-            "*2* - Logística\n"
-            "*3* - Garantia estendida\n"
-            "*4* - Falar com atendente\n\n"
-            "👉 *Responda com o número da opção desejada.*")
-        return
-    
-    print(f"[ÁUDIO] Transcrevendo via Gemini...")
-    transcricao = transcrever_audio(b64, mime)
-    if not transcricao:
-        send_message(number,
-            "Olá! Desculpas, mas não consegui entender o áudio. 🎙️\n\n"
-            "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
-            "*1* - Assistência Técnica\n"
-            "*2* - Logística\n"
-            "*3* - Garantia estendida\n"
-            "*4* - Falar com atendente\n\n"
-            "👉 *Responda com o número da opção desejada.*")
-        return
-    
-    print(f"[ÁUDIO] Transcrição: '{transcricao}'")
-    # Processa a transcrição como se fosse texto digitado
-    responder(transcricao, number)
-
 def buscar_novas_mensagens():
     global mensagens_processadas
     url = f"{EVOLUTION_API_URL}/chat/findMessages/{INSTANCE}"
@@ -491,10 +396,7 @@ def buscar_novas_mensagens():
         agora = time.time()
         numero_loja = "555195188818"
         
-        # DEBUG: mostra quantas mensagens vieram
         print(f"[DEBUG] API retornou {len(mensagens)} mensagens")
-        if mensagens:
-            print(f"[DEBUG] Primeira msg: {mensagens[0]}")
 
         for msg in mensagens:
             msg_id = msg.get("key", {}).get("id") or msg.get("id")
@@ -502,15 +404,17 @@ def buscar_novas_mensagens():
             from_me = key.get("fromMe", False)
             msg_type = msg.get("messageType", "")
             message = msg.get("message", {})
-            # Tenta múltiplos campos pra pegar o número
             remote_jid = key.get("remoteJidAlt", "") or key.get("remoteJid", "")
             number = remote_jid.split("@")[0] if remote_jid else ""
             ts = msg.get("messageTimestamp", 0)
 
+            # IGNORA mensagens que o próprio bot enviou
+            if msg_id in ids_enviados:
+                continue
+
             conversation = extrair_texto(msg_type, message, msg_id)
 
             if not number: 
-                print(f"[DEBUG] Sem número! remoteJid='{remote_jid}'")
                 continue
             if number == numero_loja: continue
 
@@ -527,10 +431,14 @@ def buscar_novas_mensagens():
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     
                     if conversation.startswith("[AUDIO:"):
-                        audio_id = conversation.replace("[AUDIO:", "").replace("]", "")
-                        # Pega a URL do áudio direto do WhatsApp
-                        url_whats = message.get("audioMessage", {}).get("url", "")
-                        processar_audio(audio_id, number, url_whats)
+                        send_message(number,
+                            "Olá! Desculpas, mas no momento eu ainda não consigo ouvir áudios. 🎙️\n\n"
+                            "Por favor, digite sua dúvida ou escolha uma opção do menu abaixo:\n\n"
+                            "*1* - Assistência Técnica\n"
+                            "*2* - Logística\n"
+                            "*3* - Garantia estendida\n"
+                            "*4* - Falar com atendente\n\n"
+                            "👉 *Responda com o número da opção desejada.*")
                     else:
                         responder(conversation, number)
     except Exception as e:
@@ -549,7 +457,7 @@ threading.Thread(target=polling_loop, daemon=True).start()
 
 @app.route('/')
 def index():
-    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini + Áudio + Feriados 2027 + FAQ)"
+    return "Bot Sil Informática - Online (Menus + Modo Humano + IA Gemini + Feriados 2027 + FAQ)"
 
 @app.route('/testar-ia')
 def testar_ia():
