@@ -510,7 +510,7 @@ def buscar_novas_mensagens():
             conversation = extrair_texto(msg_type, message, msg_id)
 
             if not number: 
-                print(f"[DEBUG] Sem número! remoteJidAlt='{remote_jid_alt}'")
+                print(f"[DEBUG] Sem número! remoteJid='{remote_jid}'")
                 continue
             if number == numero_loja: continue
 
@@ -526,7 +526,7 @@ def buscar_novas_mensagens():
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     
-                if conversation.startswith("[AUDIO:"):
+                    if conversation.startswith("[AUDIO:"):
                         audio_id = conversation.replace("[AUDIO:", "").replace("]", "")
                         # Pega a URL do áudio direto do WhatsApp
                         url_whats = message.get("audioMessage", {}).get("url", "")
