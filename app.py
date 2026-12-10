@@ -172,19 +172,26 @@ def send_message(number, text):
         print(f"[ENVIO ERRO] {e}")
 
 def baixar_midia(message_id):
-    """Baixa o arquivo de mídia da Evolution API e retorna (base64, mime_type)"""
+    """Baixa o arquivo de mídia da Evolution API v2 e retorna (base64, mime_type)"""
     try:
-        # URL correta com a instância
-        url = f"{EVOLUTION_API_URL}/message/media/{INSTANCE}/{message_id}"
-        headers = {"apikey": API_KEY}
-        response = requests.get(url, headers=headers, timeout=30)
+        # Endpoint correto da Evolution API v2
+        url = f"{EVOLUTION_API_URL}/message/base64/{INSTANCE}"
+        headers = {"apikey": API_KEY, "Content-Type": "application/json"}
+        data = {"id": message_id}
+        response = requests.post(url, json=data, headers=headers, timeout=30)
         if response.status_code == 200:
-            mime = response.headers.get("Content-Type", "audio/ogg; codecs=opus")
-            b64 = base64.b64encode(response.content).decode("utf-8")
-            print(f"[MÍDIA] Baixada: {len(response.content)} bytes, tipo={mime}")
-            return b64, mime
+            resultado = response.json()
+            # A API retorna {"base64": "...", "mediaType": "audioMessage"}
+            b64 = resultado.get("base64", "")
+            if b64:
+                mime = "audio/ogg; codecs=opus"
+                print(f"[MÍDIA] Baixada via base64: {len(b64)} chars")
+                return b64, mime
+            else:
+                print(f"[MÍDIA ERRO] Sem base64 no retorno: {resultado}")
+                return None, None
         else:
-            print(f"[MÍDIA ERRO] {response.status_code}: {response.text[:200]}")
+            print(f"[MÍDIA ERRO] {response.status_code}: {response.text[:300]}")
             return None, None
     except Exception as e:
         print(f"[MÍDIA ERRO] {e}")
