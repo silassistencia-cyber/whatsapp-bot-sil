@@ -447,10 +447,10 @@ def responder(msg_text, number):
         if texto in ["1", "2", "3", "4"]: menu_principal(number)
         else: resposta_ia(number, msg_text, urgente=fora_expediente)
 
-def processar_audio(msg_id, number):
+def processar_audio(msg_id, number, url_whatsapp=""):
     """Baixa o áudio, transcreve e processa como texto"""
     print(f"[ÁUDIO] Baixando mídia {msg_id} para {number}...")
-    b64, mime = baixar_midia(msg_id, number)
+    b64, mime = baixar_midia(msg_id, number, url_whatsapp)
     if not b64:
         send_message(number,
             "Olá! Desculpas, mas não consegui baixar o áudio. 🎙️\n\n"
@@ -526,9 +526,11 @@ def buscar_novas_mensagens():
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
                     
-                    if conversation.startswith("[AUDIO:"):
+                if conversation.startswith("[AUDIO:"):
                         audio_id = conversation.replace("[AUDIO:", "").replace("]", "")
-                        processar_audio(audio_id, number)
+                        # Pega a URL do áudio direto do WhatsApp
+                        url_whats = message.get("audioMessage", {}).get("url", "")
+                        processar_audio(audio_id, number, url_whats)
                     else:
                         responder(conversation, number)
     except Exception as e:
