@@ -174,27 +174,34 @@ def send_message(number, text):
     except Exception as e:
         print(f"[ENVIO ERRO] {e}")
 
-def baixar_midia(message_id):
+def baixar_midia(message_id, number=""):
     """Baixa o arquivo de mídia da Evolution API v2 e retorna (base64, mime_type)"""
     try:
-        # Endpoint correto da Evolution API v2
+        # Tenta o endpoint /message/base64 com number no body
         url = f"{EVOLUTION_API_URL}/message/base64/{INSTANCE}"
         headers = {"apikey": API_KEY, "Content-Type": "application/json"}
         data = {"id": message_id}
+        if number:
+            data["number"] = number
+        
+        print(f"[MÍDIA] Tentando baixar ID={message_id} number={number}")
         response = requests.post(url, json=data, headers=headers, timeout=30)
+        
+        print(f"[MÍDIA] Status: {response.status_code}")
+        print(f"[MÍDIA] Resposta: {response.text[:500]}")
+        
         if response.status_code == 200:
             resultado = response.json()
-            # A API retorna {"base64": "...", "mediaType": "audioMessage"}
             b64 = resultado.get("base64", "")
             if b64:
                 mime = "audio/ogg; codecs=opus"
-                print(f"[MÍDIA] Baixada via base64: {len(b64)} chars")
+                print(f"[MÍDIA] Sucesso! {len(b64)} chars")
                 return b64, mime
             else:
-                print(f"[MÍDIA ERRO] Sem base64 no retorno: {resultado}")
+                print(f"[MÍDIA] Sem base64 no retorno")
                 return None, None
         else:
-            print(f"[MÍDIA ERRO] {response.status_code}: {response.text[:300]}")
+            print(f"[MÍDIA] Erro {response.status_code}")
             return None, None
     except Exception as e:
         print(f"[MÍDIA ERRO] {e}")
@@ -440,7 +447,7 @@ def responder(msg_text, number):
 def processar_audio(msg_id, number):
     """Baixa o áudio, transcreve e processa como texto"""
     print(f"[ÁUDIO] Baixando mídia {msg_id} para {number}...")
-    b64, mime = baixar_midia(msg_id)
+    b64, mime = baixar_midia(msg_id, number)
     if not b64:
         send_message(number,
             "Olá! Desculpas, mas não consegui baixar o áudio. 🎙️\n\n"
