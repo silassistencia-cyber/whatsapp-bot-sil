@@ -403,8 +403,12 @@ def responder(msg_text, number):
             resposta_ia(number, msg_text, urgente=fora_expediente)
     elif estado == "outros":
         if texto == "1":
+            # Cliente escolheu Técnico
+            estado_cliente[number] = {"estado": "outros_tecnico", "time": time.time()}
             transferir_para_equipe(number, msg_text, "TÉCNICO")
         elif texto == "2":
+            # Cliente escolheu Gerência
+            estado_cliente[number] = {"estado": "outros_gerencia", "time": time.time()}
             transferir_para_equipe(number, msg_text, "GERÊNCIA")
         else:
             resposta_ia(number, msg_text, urgente=fora_expediente)
@@ -462,14 +466,24 @@ def buscar_novas_mensagens():
                     if conversation.startswith("[AUDIO:"):
                         estado_atual = estado_cliente.get(number, {}).get("estado", "inicio")
 
-                        if estado_atual == "outros":
+                        if estado_atual == "outros_tecnico":
                             send_message(number,
-                                "Áudio recebido! 🎙️ Nossa equipe vai ouvir e te responder em breve. "
+                                "Áudio recebido! 🎙️ Nossa equipe *técnica* vai ouvir e te responder em breve. "
+                                "Obrigado! 🙂\n\nPara voltar ao menu, digite *0*."
+                            )
+                            send_message(NUMERO_TECNICO,
+                                f"🎙️ *ÁUDIO RECEBIDO* do cliente {number}\n\n"
+                                f"O cliente enviou um áudio solicitando suporte técnico. "
+                                f"Por favor, ouça e responda no chat."
+                            )
+                        elif estado_atual == "outros_gerencia":
+                            send_message(number,
+                                "Áudio recebido! 🎙️ A *gerência* vai ouvir e te responder em breve. "
                                 "Obrigado! 🙂\n\nPara voltar ao menu, digite *0*."
                             )
                             send_message(NUMERO_GERENCIA,
                                 f"🎙️ *ÁUDIO RECEBIDO* do cliente {number}\n\n"
-                                f"O cliente enviou um áudio após escolher falar com atendente. "
+                                f"O cliente enviou um áudio solicitando falar com a gerência. "
                                 f"Por favor, ouça e responda no chat."
                             )
                         else:
