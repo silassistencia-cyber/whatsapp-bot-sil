@@ -65,7 +65,7 @@ GARANTIA ESTENDIDA:
 MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perguntar):
 ========================================================================
 - "poderia me passar um email?" / "qual o email de vcs?" / "manda o e-mail" / "me passa o e-mail" / "preciso do email" / "qual o e-mail para orçamento?": 
-"Claro! Nosso e-mail para orçamentos e solicitações é: *sil.assistencia@gmail.com* 📧\n\nEnvie o descritivo dos equipamentos e entraremos em contato com a proposta. Obrigado!"
+"Nosso e-mail é: *sil.assistencia@gmail.com* 📧\n\nObrigado!"
 
 - "alguma sucata eletrônica para coletarmos?" / "vocs tem lixo eletrônico?" / "coleta de sucata": 
 "Olá! No momento não temos nada separado para coleta, mas vamos guardar seu contato e avisar quando tivermos um volume bom de sucata eletrônica. Obrigado pela parceria! ♻️"
