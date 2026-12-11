@@ -321,8 +321,11 @@ def responder(msg_text, number):
     if texto in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]:
         menu_principal(number)
         return
-    if any(palavra in texto for palavra in palavras_transferencia):
-        resposta_ia(number, msg_text, urgente=False)
+    # Agradecimento/confirmação solta sem conversa ativa = bot fica quieto
+    agradecimentos = ["obrigado", "obrigada", "valeu", "vlw", "ok", "blz", "beleza", "show", "top", "entendi", "combinado", "perfeito", "otimo", "ótimo", "obg"]
+    texto_limpo = texto.strip("!.?.,;: ")
+    if texto_limpo in agradecimentos and estado == "inicio":
+        print(f"[IGNORADO] Agradecimento solto de {number} sem conversa ativa.")
         return
     agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
