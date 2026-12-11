@@ -452,7 +452,7 @@ def buscar_novas_mensagens():
 
             # MODO HUMANO: Se o Sil (humano) mandou mensagem, o bot dorme por 15 minutos.
             # Se ele mandar outra, o tempo reinicia (fica dormindo enquanto ele conversa).
-            if from_me and msg_type in ["conversation", "extendedTextMessage"]:
+            if from_me and msg_type in ["conversation", "extendedTextMessage"] and (agora - ts) < 120:
                 pausado_ate[number] = agora + 900
                 print(f"[MODO HUMANO] Sil digitou. Bot pausado para {number} por 15 min.")
                 continue
