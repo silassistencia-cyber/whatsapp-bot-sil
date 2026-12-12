@@ -463,7 +463,7 @@ def buscar_novas_mensagens():
                 continue
 
             if (not from_me) and conversation:
-                if (agora - ts) < 300 and msg_id not in mensagens_processadas:
+                if (agora - ts) < 900 and msg_id not in mensagens_processadas:
                     mensagens_processadas.add(msg_id)
                     print(f"[NOVA MSG] De {number} ({msg_type}): {conversation}")
 
