@@ -44,10 +44,10 @@ REGRAS DE OURO:
 - Se o cliente pedir para falar com atendente fora do horário comercial, responda: "Olá! No momento estamos fora do nosso horário de atendimento. 🌙\n\nMas pode deixar seu recado ou adiantar o assunto aqui! Assim que a equipe retornar, a gente já entra em contato.\n\nNosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\nAgradecemos a compreensão! 🙂"
 
 INFORMAÇÕES DA LOJA:
-- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 18:00 (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
+- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 18:00. Sábado: 08:00 às 12:00. (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
-- ⏰ *Horário Logística (Shopee/J&T):* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.
-- Sábado e domingo: FECHADO.
+- ⏰ *Horário Logística (Shopee/J&T):* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado: 08:00 às 12:00.
+- Domingo: FECHADO.
 
 ASSISTÊNCIA TÉCNICA AUTORIZADA:
 - Autorizada das marcas: *Multilaser*, *Belmicro-HQ* e *Toolswork* (Denzel, MTX, Palisad).
