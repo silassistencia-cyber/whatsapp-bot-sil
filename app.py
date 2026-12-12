@@ -107,7 +107,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 ========================================================================
 REGRAS DE FORA DO EXPEDIENTE (Sábado, Domingo, Feriado):
 - O Python vai te avisar no início da mensagem se hoje é dia útil ou não.
-- Se for LOGÍSTICA ou GARANTIA fora do horário, responda: "Pedimos desculpas, mas no momento nossa equipe está em descanso. Retornaremos no *próximo dia útil*, a partir das *08:00*. Agradecemos a compreensão e te esperamos! 🙂"
+- Se for LOGÍSTICA ou GARANTIA fora do horário, responda: "Pedimos desculpas, mas no momento nossa equipe está fora de horário de atendimento. Retornaremos no *próximo dia útil*, a partir das *08:00*. Agradecemos a compreensão e te esperamos! 🙂"
 - Se for ASSISTÊNCIA TÉCNICA (ex: TV quebrou) fora do horário ou no sábado, responda: "Nosso expediente normal é de segunda a sexta, mas como é uma urgência, vou consultar a equipe técnica para ver se conseguimos um agendamento especial para você. Um momento!" (E dispare o alerta para a equipe).
 
 ========================================================================
