@@ -129,6 +129,7 @@ def obter_contexto_temporal():
     agora = datetime.now(FUSO_BRASILIA)
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
+    hora = agora.hour + agora.minute / 60
     dias_pt = {
         "Monday": "segunda-feira", "Tuesday": "terça-feira",
         "Wednesday": "quarta-feira", "Thursday": "quinta-feira",
@@ -137,11 +138,19 @@ def obter_contexto_temporal():
     dia_pt = dias_pt.get(dia_semana, dia_semana)
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
     if eh_feriado:
-        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA."
-    elif dia_pt in ["sábado", "domingo"]:
-        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}. A loja está FECHADA para logística e garantias. (Atenção: Para ASSISTÊNCIA TÉCNICA, pode haver agendamento especial de emergência, consulte a equipe)."
+        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA. Use o recado humano de fora do horário."
+    elif dia_pt == "sábado":
+        if 8 <= hora < 12:
+            return f"[CONTEXTO ATUAL]: Hoje é sábado, {data_str}. A loja está ABERTA AGORA (horário de sábado: 08:00 às 12:00). Atenda normalmente, tudo igual à semana."
+        else:
+            return f"[CONTEXTO ATUAL]: Hoje é sábado, {data_str}, mas AGORA está fora do horário (no sábado abrimos só das 08:00 às 12:00). Use o recado humano de fora do horário."
+    elif dia_pt == "domingo":
+        return f"[CONTEXTO ATUAL]: Hoje é domingo, {data_str}. A loja está FECHADA. Use o recado humano de fora do horário."
     else:
-        return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA."
+        if 8 <= hora < 18:
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
+        else:
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, dia útil, mas AGORA está fora do horário (abrimos das 08:00 às 18:00). Use o recado humano de fora do horário."
 
 def esta_no_horario_comercial(agora):
     dia_semana = agora.strftime("%A")
