@@ -370,7 +370,7 @@ def responder(msg_text, number):
             send_message(number,
                 "Você escolheu *Informática*. 💻\n"
                 "Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-                "Aos sábados, fechado.\n\n"
+                "Aos sábados, das 8:00 às 12:00.\n\n"
                 "Qual equipamento ou serviço de informática você precisa?"
             )
         elif texto == "2":
@@ -378,7 +378,7 @@ def responder(msg_text, number):
             send_message(number,
                 "Você escolheu *Eletrônica*. ⚡\n"
                 "Nosso horário é de segunda a sexta, das 08:00 às 18:00 e das 13:30 às 18:00.\n"
-                "Aos sábados, fechado.\n\n"
+                "Aos sábados, das 8:00 às 12:00.\n\n"
                 "Qual equipamento ou serviço de eletrônica você precisa?"
             )
         else:
