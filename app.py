@@ -275,52 +275,67 @@ def menu_principal(number):
         "👉 *Responda com o número da opção desejada.*"
     )
 
+def esta_aberto():
+    agora = datetime.now(FUSO_BRASILIA)
+    dia = agora.strftime("%A")
+    hora = agora.hour + agora.minute / 60
+    data_str = agora.strftime("%d/%m")
+    eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
+    if eh_feriado or dia == "Sunday":
+        return False
+    if dia == "Saturday":
+        return 8 <= hora < 12
+    return 8 <= hora < 18
+
 def submenu_assistencia(number):
     estado_cliente[number] = {"estado": "assistencia", "time": time.time()}
+    rodape = "" if esta_aberto() else "💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
     send_message(number,
         "Você escolheu *Assistência Técnica*. 🔧\n\n"
         "Qual tipo de assistência você precisa?\n\n"
         "*1* - Informática\n"
         "*2* - Eletrônica\n"
-        "*0* - Voltar ao menu principal\n\n"
-	"💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
+        "*0* - Voltar ao menu principal\n\n" +
+        rodape +
         "👉 *Responda com o número da opção desejada.*"
     )
 
 def submenu_logistica(number):
     estado_cliente[number] = {"estado": "logistica", "time": time.time()}
+    rodape = "" if esta_aberto() else "💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
     send_message(number,
         "Você escolheu *Logística*. 📦\n\n"
         "Atendemos coleta e despacho de encomendas.\n\n"
         "Qual transportadora você precisa?\n\n"
         "*1* - Shopee\n"
         "*2* - J&T Express e TikTok\n"
-        "*0* - Voltar ao menu principal\n\n"
-	"💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
+        "*0* - Voltar ao menu principal\n\n" +
+        rodape +
         "👉 *Responda com o número da opção desejada.*"
     )
 
 def submenu_garantia(number):
     estado_cliente[number] = {"estado": "garantia", "time": time.time()}
+    rodape = "" if esta_aberto() else "💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
     send_message(number,
         "Você escolheu *Garantia Estendida*. 🛡️\n\n"
         "Precisa de ajuda com algum produto em garantia?\n\n"
-        "*0* - Voltar ao menu principal\n\n"
-        "💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
+        "*0* - Voltar ao menu principal\n\n" +
+        rodape +
         "👉 *Responda com o número da opção desejada.*"
     )
 
 def submenu_outros(number):
     estado_cliente[number] = {"estado": "outros", "time": time.time()}
+    rodape = "" if esta_aberto() else "💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
     send_message(number,
         "Você escolheu falar com um atendente. 💬\n\n"
         "Com quem você gostaria de falar?\n\n"
         "*1* - Técnico\n"
         "*2* - Gerência\n"
         "*0* - Voltar ao menu principal\n\n"
-        "🎙️ *A partir daqui você pode enviar áudios!* "
-        "Nossa equipe vai ouvir e te responder.\n\n"
-	"💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
+        "🎙️ *A partir daqui você pode enviar áudios!* Nossa equipe vai ouvir e te responder.\n\n" +
+        rodape +
         "👉 *Responda com o número da opção desejada.*"
     )
 
