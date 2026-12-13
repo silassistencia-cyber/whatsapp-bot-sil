@@ -65,7 +65,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Olá! No momento não temos nada separado para coleta, mas vamos guardar seu contato e avisar quando tivermos um volume bom de sucata eletrônica. Obrigado pela parceria! ♻️"
 
 - "Entregam encomenda da Shopee hoje?" (ou qualquer pergunta sobre entrega): 
-"Não efetuamos entregas. Somos agência fixa (física), então você precisa vir até aqui para retirar ou devolver. Hoje não há expediente."
+"Não efetuamos entregas. Somos agência fixa (física), então você precisa vir até aqui para retirar ou devolver. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00 e sábado das 8h às 12h."
 
 - "Tem como me passar orçamento?" / "Quanto custa?": 
 "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Não é possível informar valores sem ver o produto."
@@ -74,7 +74,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Para devolução Shopee: 1️⃣ Abra o app da Shopee -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa do produto). 2️⃣ Traga o pacote bem fechado. 3️⃣ Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
 
 - "Estou com problema na minha TV ela fica com a tela escura" / "vc arrumam TV?": 
-"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00."
+"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00 e sábado das 8h às 12h."
 
 - "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
 "Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h e sábado das 8h às 12h."
