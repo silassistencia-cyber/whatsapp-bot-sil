@@ -289,7 +289,7 @@ def esta_aberto():
 
 def submenu_assistencia(number):
     estado_cliente[number] = {"estado": "assistencia", "time": time.time()}
-    rodape = "" if esta_aberto() else "💬 *Quer deixar sua mensagem para a equipe agora? Escreva por aqui. Assim que retornarmos, entraremos em contato. Ou digite 0 para voltar ao menu. Ou digite *0* pra voltar ao menu.\n\n"
+    rodape = "" if esta_aberto() else "💬 *Quer deixar sua mensagem para a equipe agora? Escreva por aqui. Assim que retornarmos, entraremos em contato. Ou digite *0* pra voltar ao menu.\n\n"
     send_message(number,
         "Você escolheu *Assistência Técnica*. 🔧\n\n"
         "Qual tipo de assistência você precisa?\n\n"
