@@ -348,7 +348,7 @@ def responder(msg_text, number):
             send_message(number,
                 "Você escolheu *Garantia estendida*. 🛡️\n"
                 "Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
-                "Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00*.\n\n"
+                "Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00 e Sábados das 8:00 às 12:00*.\n\n"
                 "Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?"
             )
         elif texto == "4":
