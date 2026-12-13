@@ -356,7 +356,7 @@ def responder(msg_text, number):
                 submenu_outros(number)
             else:
                 send_message(number,
-                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00 e sábado das 8h às 12:00*.\n\n"
+                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00 e sábado das 8:00 às 12:00*.\n\n"
                     "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
                     "Agradecemos sua mensagem! Para facilitar o atendimento, se preferir, diga como podemos ajudar. Assim que retornarmos, entraremos em contato!\n\n"
                     "Agradecemos a compreensão! 🙂"
@@ -556,48 +556,6 @@ def webhook():
         print(f"[WEBHOOK] Recebido: {data}")
         return jsonify({"status": "ok"}), 200
     return "Bot Sil Informática - Online", 200
-
-# ============================================================
-# NOVA ROTA: RECEBE O PDF DO PYTHONANYWHERE E ENVIA VIA EVOLUTION
-# (usa as variáveis EVOLUTION_API_URL, API_KEY e INSTANCE de cima)
-# ============================================================
-@app.route('/enviar_os', methods=['POST'])
-def enviar_os():
-    try:
-        dados = request.json
-        telefone = dados.get("telefone")
-        numero_os = dados.get("numero_os")
-        pdf_base64 = dados.get("pdf_base64")
-
-        if not all([telefone, numero_os, pdf_base64]):
-            return jsonify({"status": "erro", "msg": "Dados incompletos"}), 400
-
-        tel_limpo = re.sub(r'\D', '', telefone)
-        if not tel_limpo.startswith('55'):
-            tel_limpo = '55' + tel_limpo
-
-        url = f"{EVOLUTION_API_URL}/message/sendDocument/{INSTANCE}"
-        headers = {"apikey": API_KEY, "Content-Type": "application/json"}
-        payload = {
-            "number": tel_limpo,
-            "fileName": f"OS_{numero_os}_SilInformatica.pdf",
-            "document": pdf_base64,
-            "caption": f"Olá! Segue a Ordem de Serviço nº *{numero_os}* da *Sil Informática*. Qualquer dúvida, estamos à disposição! 🔧",
-            "mediatype": "document"
-        }
-
-        response = requests.post(url, json=payload, headers=headers, timeout=15)
-
-        if response.status_code in [200, 201]:
-            print(f"[OS] ✅ OS {numero_os} enviada para {tel_limpo}")
-            return jsonify({"status": "sucesso", "msg": "Enviado"}), 200
-        else:
-            print(f"[OS] ❌ Erro Evolution: {response.status_code} - {response.text[:200]}")
-            return jsonify({"status": "erro", "msg": response.text[:200]}), response.status_code
-
-    except Exception as e:
-        print(f"[OS] ❌ Erro: {e}")
-        return jsonify({"status": "erro", "msg": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)
