@@ -44,7 +44,7 @@ REGRAS DE OURO:
 - Se o cliente pedir para falar com atendente fora do horário comercial, responda: "Olá! No momento estamos fora do nosso horário. 🌙\n\nAgradecemos sua mensagem! Para facilitar o atendimento, se preferir, diga como podemos ajudar. Assim que retornarmos, entraremos em contato!\n\nNosso horário é de *segunda a sexta*, das *08h às 12h e das 13h30 às 18h, e sábado das 08h às 12h*.\n\nAgradecemos a compreensão! 🙂"
 
 INFORMAÇÕES DA LOJA:
-- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 18:00. Sábado: 08:00 às 12:00. (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
+- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado: 08:00 às 12:00. (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
 - ⏰ *Horário Logística (Shopee/J&T):* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado: 08:00 às 12:00.
 - Domingo: FECHADO.
@@ -75,7 +75,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Para devolução Shopee: 1️⃣ Abra o app da Shopee -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa do produto). 2️⃣ Traga o pacote bem fechado. 3️⃣ Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
 
 - "Estou com problema na minha TV ela fica com a tela escura" / "vc arrumam TV?": 
-"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 18h."
+"Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00."
 
 - "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
 "Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
@@ -356,7 +356,7 @@ def responder(msg_text, number):
                 submenu_outros(number)
             else:
                 send_message(number,
-                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 18:00*.\n\n"
+                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00*.\n\n"
                     "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
                     "Mas pode deixar seu recado ou adiantar o assunto aqui! "
                     "Assim que a equipe retornar, a gente já entra em contato.\n\n"
@@ -369,7 +369,7 @@ def responder(msg_text, number):
             estado_cliente[number] = {"estado": "informatica", "time": time.time()}
             send_message(number,
                 "Você escolheu *Informática*. 💻\n"
-                "Nosso horário é de segunda a sexta, das 08:00 às 18:00.\n"
+                "Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
                 "Aos sábados, fechado.\n\n"
                 "Qual equipamento ou serviço de informática você precisa?"
             )
@@ -377,7 +377,7 @@ def responder(msg_text, number):
             estado_cliente[number] = {"estado": "eletronica", "time": time.time()}
             send_message(number,
                 "Você escolheu *Eletrônica*. ⚡\n"
-                "Nosso horário é de segunda a sexta, das 08:00 às 18:00.\n"
+                "Nosso horário é de segunda a sexta, das 08:00 às 18:00 e das 13:30 às 18:00.\n"
                 "Aos sábados, fechado.\n\n"
                 "Qual equipamento ou serviço de eletrônica você precisa?"
             )
@@ -395,7 +395,7 @@ def responder(msg_text, number):
                 "basta ela ter o código de barras (pode ser um print do app).\n\n"
                 "⚠️ *Atenção aos nossos horários:*\n"
                 "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-                "Sábado: fechado."
+                "Sábado: Das 8:00 as 12:00."
             )
         elif texto == "2":
             estado_cliente[number] = {"estado": "jt", "time": time.time()}
@@ -408,7 +408,7 @@ def responder(msg_text, number):
                 "Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
                 "⚠️ *Atenção aos nossos horários:*\n"
                 "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-                "Sábado: fechado."
+                "Sábado: Das 8:00 as 12:00."
             )
         else:
             resposta_ia(number, msg_text, urgente=fora_expediente)
