@@ -300,6 +300,16 @@ def submenu_logistica(number):
         "👉 *Responda com o número da opção desejada.*"
     )
 
+def submenu_garantia(number):
+    estado_cliente[number] = {"estado": "garantia", "time": time.time()}
+    send_message(number,
+        "Você escolheu *Garantia Estendida*. 🛡️\n\n"
+        "Precisa de ajuda com algum produto em garantia?\n\n"
+        "*0* - Voltar ao menu principal\n\n"
+        "💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
+        "👉 *Responda com o número da opção desejada.*"
+    )
+
 def submenu_outros(number):
     estado_cliente[number] = {"estado": "outros", "time": time.time()}
     send_message(number,
