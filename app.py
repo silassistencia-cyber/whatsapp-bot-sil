@@ -393,7 +393,7 @@ def responder(msg_text, number):
                 "basta ela ter o código de barras (pode ser um print do app).\n\n"
                 "⚠️ *Atenção aos nossos horários:*\n"
                 "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-                "Sábado: Das 8:00 as 12:00."
+                "Sábado: das 8:00 as 12:00."
             )
         elif texto == "2":
             estado_cliente[number] = {"estado": "jt", "time": time.time()}
@@ -406,7 +406,7 @@ def responder(msg_text, number):
                 "Em breve! Estamos preparando o sistema para receber devoluções.\n\n"
                 "⚠️ *Atenção aos nossos horários:*\n"
                 "Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-                "Sábado: Das 8:00 as 12:00."
+                "Sábado: das 8:00 as 12:00."
             )
         else:
             resposta_ia(number, msg_text, urgente=fora_expediente)
