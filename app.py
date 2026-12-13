@@ -250,9 +250,24 @@ def resposta_ia(number, pergunta, urgente=False):
 
 def menu_principal(number):
     estado_cliente[number] = {"estado": "inicio", "time": time.time()}
+    agora = datetime.now(FUSO_BRASILIA)
+    dia = agora.strftime("%A")
+    hora = agora.hour + agora.minute / 60
+    data_str = agora.strftime("%d/%m")
+    eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
+    if eh_feriado or dia == "Sunday":
+        aberto = False
+    elif dia == "Saturday":
+        aberto = 8 <= hora < 12
+    else:
+        aberto = 8 <= hora < 18
+    aviso = ""
+    if not aberto:
+        aviso = "⚠️ *Agora estamos fora do horário de atendimento.*\nMas pode continuar navegando e deixar sua mensagem — Assim que retornarmos, entraremos em contato! 🙂\n\n"
     send_message(number,
         "Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
-        "Como posso te ajudar hoje?\n\n"
+        "Como posso te ajudar hoje?\n\n" +
+        aviso +
         "*1* - Assistência Técnica\n"
         "*2* - Logística\n"
         "*3* - Garantia estendida\n"
@@ -268,6 +283,7 @@ def submenu_assistencia(number):
         "*1* - Informática\n"
         "*2* - Eletrônica\n"
         "*0* - Voltar ao menu principal\n\n"
+	"💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
         "👉 *Responda com o número da opção desejada.*"
     )
 
@@ -280,6 +296,7 @@ def submenu_logistica(number):
         "*1* - Shopee\n"
         "*2* - J&T Express e TikTok\n"
         "*0* - Voltar ao menu principal\n\n"
+	"💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
         "👉 *Responda com o número da opção desejada.*"
     )
 
@@ -293,6 +310,7 @@ def submenu_outros(number):
         "*0* - Voltar ao menu principal\n\n"
         "🎙️ *A partir daqui você pode enviar áudios!* "
         "Nossa equipe vai ouvir e te responder.\n\n"
+	"💬 *Quer deixar sua mensagem pra equipe agora?* É só escrever aqui que assim que retornarmos entraremos em contato. Ou digite *0* pra voltar.\n\n"
         "👉 *Responda com o número da opção desejada.*"
     )
 
