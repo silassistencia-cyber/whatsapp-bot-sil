@@ -358,8 +358,7 @@ def responder(msg_text, number):
                 send_message(number,
                     "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00*.\n\n"
                     "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
-                    "Mas pode deixar seu recado ou adiantar o assunto aqui! "
-                    "Assim que a equipe retornar, a gente já entra em contato.\n\n"
+                    "Agradecemos sua mensagem! Para facilitar o atendimento, se preferir, diga como podemos ajudar. Assim que retornarmos, entraremos em contato!\n\n"
                     "Agradecemos a compreensão! 🙂"
                 )
         else:
