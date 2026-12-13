@@ -43,9 +43,9 @@ REGRAS DE OURO:
 - NUNCA invente preço.
 - Se o cliente pedir para falar com atendente fora do horário comercial, responda: "Olá! Nosso horário é de *segunda a sexta*, das *08h às 12h e das 13h30 às 18h, e sábado das 08h às 12h*.\n\nNo momento estamos fora do nosso horário de atendimento. 🌙\n\nAgradecemos sua mensagem! Para facilitar o atendimento, se preferir, diga como podemos ajudar. Assim que retornarmos, entraremos em contato!\n\nAgradecemos a compreensão! 🙂"
 INFORMAÇÕES DA LOJA:
-- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado: 08:00 às 12:00. (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
+- ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00 e sábado: 08:00 às 12:00. (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
-- ⏰ *Horário Logística (Shopee/J&T):* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Sábado: 08:00 às 12:00.
+- ⏰ *Horário Logística (Shopee/J&T):* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00 e sábado: das 08:00 às 12:00.
 - Domingo: FECHADO.
 
 ASSISTÊNCIA TÉCNICA AUTORIZADA:
@@ -77,10 +77,10 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00."
 
 - "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
-"Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
+"Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h e sábado das 8h às 12h."
 
 - "Qual horário da Shopee?" / "Qual horário da assistência?": 
-"Para *Assistência Técnica*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00 - Sábados das 8:00 às 12:00.\nPara *Logística (Shopee/J&T)*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00 e Saábdos das 8:00 às 12:00.\nDomingo: fechado."
+"Para *Assistência Técnica*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00 - Sábados das 8:00 às 12:00.\nPara *Logística (Shopee/J&T)*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00 e sábados das 8:00 às 12:00.\nDomingo: fechado."
 
 - "Eu consigo passar aí e pegar um pacote às 18:30?" / "Quero chegar aí às 18:10, da tempo?" / "Posso vir depois das 18?" / "Tem alguém até mais tarde?" / "E se eu chegar 18h10?" / "Consigo agora?" / "Preciso entregar um pacote agora, estão atendendo ainda?" / "Tá aberto ainda?" / "Dá tempo de ir aí agora?": 
 "Desculpa, mas infelizmente não. O sistema da Shopee e das transportadoras não permite bipar ou processar *nenhuma operação* (seja devolução, retirada ou envio de vendedor) após as 18h. Pedimos que venha até as 17:50 para garantir o atendimento. Agradecemos a compreensão! 🙂"
@@ -98,7 +98,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Não trabalhamos com compra de equipamentos usados. Somos assistência técnica especializada em reparo e manutenção."
 
 - "O app da Shopee diz que vcs abrem sábado até as 15h!": 
-"O aplicativo exibe um horário padrão de contrato, mas nossa agência física opera exclusivamente de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00. Pedimos a compreensão de realizar suas devoluções ou retiradas dentro do nosso horário. Obrigado! 🙂"
+"O aplicativo exibe um horário padrão de contrato, mas nossa agência física opera exclusivamente de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00 e sábado das 08:00 às 12:00. Pedimos a compreensão de realizar suas devoluções ou retiradas dentro do nosso horário. Obrigado! 🙂"
 
 - "O pacote cabe no porta-malas?", "Qual o tamanho do pacote?", "Preciso de carro grande?": 
 "Não temos como informar o tamanho exato do pacote antes da retirada, pois recebemos centenas de encomendas por dia. Mas a grande maioria dos pacotes da Shopee são caixas pequenas ou médias, que cabem tranquilamente no porta-malas. Se o seu produto for algo grande (TV, monitor, micro-ondas), o ideal é vir com um carro maior ou trazer alguém para ajudar. Qualquer dúvida, estamos à disposição! 🙂"
@@ -348,7 +348,7 @@ def responder(msg_text, number):
             send_message(number,
                 "Você escolheu *Garantia estendida*. 🛡️\n"
                 "Este canal é para tirar dúvidas e acompanhar produtos em garantia.\n\n"
-                "Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00 e Sábados das 8:00 às 12:00*.\n\n"
+                "Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00 e sábado das 8:00 às 12:00*.\n\n"
                 "Qual é a sua dúvida ou o que você gostaria de saber sobre a situação do aparelho?"
             )
         elif texto == "4":
@@ -356,7 +356,7 @@ def responder(msg_text, number):
                 submenu_outros(number)
             else:
                 send_message(number,
-                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00*.\n\n"
+                    "Olá! Nosso horário é de *segunda a sexta*, das *08:00 às 12:00 e das 13:30 às 18:00 e sábado das 8:00 às 12:00*.\n\n"
                     "No momento estamos fora do nosso horário de atendimento. 🌙\n\n"
                     "Agradecemos sua mensagem! Para facilitar o atendimento, se preferir, diga como podemos ajudar. Assim que retornarmos, entraremos em contato!\n\n"
                     "Agradecemos a compreensão! 🙂"
