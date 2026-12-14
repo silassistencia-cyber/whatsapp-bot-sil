@@ -365,12 +365,15 @@ def responder(msg_text, number):
         "atendente", "humano", "pessoa", "transferir", "falar com alguém",
         "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"
     ]
-    if texto in ["0", "menu", "início", "inicio", "voltar"]:
+    texto_limpo = texto.lower()
+    if any(p in texto_limpo for p in ["0", "menu", "início", "inicio", "voltar"]):
         menu_principal(number)
         return
-    if texto in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]:
+
+    if any(p in texto_limpo for p in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]):
         menu_principal(number)
         return
+        
     # Agradecimento/confirmação solta sem conversa ativa = bot fica quieto
     agradecimentos = ["obrigado", "obrigada", "valeu", "vlw", "ok", "blz", "beleza", "show", "top", "entendi", "combinado", "perfeito", "otimo", "ótimo", "obg"]
     texto_limpo = texto.strip("!.?.,;: ")
