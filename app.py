@@ -58,6 +58,9 @@ GARANTIA ESTENDIDA:
 ========================================================================
 MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perguntar):
 ========================================================================
+- REGRA GERAL - NUNCA MISTURE:
+"DOCUMENTO DE IDENTIDADE NÃO É ACEITO EM HIPÓTESE NENHUMA. Devolução = só código de barras. Retirada = só código PIN. Se o cliente perguntar sobre documento, responde: 'Não precisa de documento, só o código.'"
+
 - "poderia me passar um email?" / "qual o email de vcs?" / "manda o e-mail" / "me passa o e-mail" / "preciso do email" / "qual o e-mail para orçamento?": 
 "Nosso e-mail é: *sil.assistencia@gmail.com* 📧\n\nObrigado!"
 
