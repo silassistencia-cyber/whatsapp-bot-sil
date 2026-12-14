@@ -265,7 +265,7 @@ def menu_principal(number):
         if not aberto:
         aviso = "⚠️ Estamos fora do horário de atendimento.\nSeg. a sex. das 8h às 12h e 13h30 às 18h — sábado, das 8h às 12h. \nFique à vontade para continuar navegando e deixar sua mensagem. Assim que retornarmos, entraremos em contato! 🙂\n\n"
     send_message(number,
-        "Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n"
+        "Olá! Seja bem-vindo à Sil Informática & Eletrônicos. 👋\n\n"
         "Como posso te ajudar?\n\n" +
         aviso +
         "*1* - Assistência Técnica\n"
