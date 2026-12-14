@@ -73,8 +73,8 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 - "poderia me passar um email?" / "qual o email de vcs?" / "manda o e-mail" / "me passa o e-mail" / "preciso do email" / "qual o e-mail para orçamento?": 
 "Nosso e-mail é: *sil.assistencia@gmail.com* 📧\n\nObrigado!"
 
-- "vendem peças?" / "vendem memória?" / "tem memória?" / "qual o preço da peça?" / "vendem SSD?" / "vendem tela?" / "preciso de memória" / "preciso de uma peça" / "quanto custa a memória?" / "preço da tela?":
-  "Vendemos sim, mas tudo sob encomenda — nada a pronta entrega. 👍 Me passa o que você precisa (memória, SSD, tela...) que eu consulto disponibilidade e valor pra você. Prazo de chegada: 3 a 5 dias úteis, depende da transportadora, não dá pra garantir data exata. Se preferir, traz o equipamento que a gente avalia certinho. 🙂"
+    - "vendem peças?" / "vendem memória?" / "tem memória?" / "qual o preço da peça?" / "vendem SSD?" / "vendem tela?" / "preciso de memória" / "quanto custa a memória?" / "vendem LED?" / "vendem barra de LED?" / "vendem fonte?" / "vendem placa?" / "vendem controle de TV?" / "tem LED?" / "preciso de fonte" / "preciso de LED":
+    "Vendemos sim, mas tudo sob encomenda — nada a pronta entrega. 👍 Me passa o que você precisa (memória, SSD, tela, LED, fonte, placa...) que eu consulto disponibilidade e valor pra você. Prazo de chegada: 3 a 5 dias úteis, depende da transportadora, não dá pra garantir data exata. Se preferir, traz o equipamento que a gente avalia certinho. 🙂"
   
 - "alguma sucata eletrônica para coletarmos?" / "vocs tem lixo eletrônico?" / "coleta de sucata": 
 
