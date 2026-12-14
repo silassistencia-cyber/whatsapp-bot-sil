@@ -277,7 +277,7 @@ def menu_principal(number):
         "Como posso te ajudar?\n\n" +
         aviso +
         "*1* - Assistência Técnica\n"
-        "*2* - Logística\n"
+        "*2* - Logística (Shopee/J&T)\n"
         "*3* - Garantia estendida\n"
         "*4* - Falar com atendente\n\n"
         "👉 *Responda com o número da opção desejada.*"
