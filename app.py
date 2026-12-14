@@ -411,16 +411,16 @@ def responder(msg_text, number):
             estado_cliente[number] = {"estado": "informatica", "time": time.time()}
             send_message(number,
                 "Você escolheu *Informática*. 💻\n"
-                "Nosso horário é de segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00.\n"
-                "Aos sábados, das 8:00 às 12:00.\n\n"
+                "Nosso horário é de segunda a sexta, das *08:00 às 12:00* e das *13:30 às 18:00.*\n"
+                "Aos sábados, das *08:00 às 12:00.*\n\n"
                 "Qual equipamento ou serviço de informática você precisa?"
             )
         elif texto == "2":
             estado_cliente[number] = {"estado": "eletronica", "time": time.time()}
             send_message(number,
                 "Você escolheu *Eletrônica*. ⚡\n"
-                "Nosso horário é de segunda a sexta, das 08:00 às 18:00 e das 13:30 às 18:00.\n"
-                "Aos sábados, das 8:00 às 12:00.\n\n"
+                "Nosso horário é de segunda a sexta, das *08:00 às 18:00* e das *13:30 às 18:00.*\n"
+                "Aos sábados, das *08:00 às 12:00.*\n\n"
                 "Qual equipamento ou serviço de eletrônica você precisa?"
             )
         else:
