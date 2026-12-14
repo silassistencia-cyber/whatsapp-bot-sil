@@ -365,7 +365,7 @@ def responder(msg_text, number):
         "atendente", "humano", "pessoa", "transferir", "falar com alguém",
         "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"
     ]
-      texto_limpo = texto.lower().strip(" !.,;:").strip()
+    texto_limpo = texto.lower().strip(" !.,;:").strip()
     primeira = texto_limpo.split()[0] if texto_limpo.split() else ""
 
     if primeira in ["0", "menu", "início", "inicio", "voltar"]:
