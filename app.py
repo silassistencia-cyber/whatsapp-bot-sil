@@ -365,12 +365,14 @@ def responder(msg_text, number):
         "atendente", "humano", "pessoa", "transferir", "falar com alguém",
         "suporte humano", "falar com atendente", "quero humano", "preciso de atendente"
     ]
-    texto_limpo = texto.lower()
-    if any(p in texto_limpo for p in ["0", "menu", "início", "inicio", "voltar"]):
+      texto_limpo = texto.lower().strip(" !.,;:").strip()
+    primeira = texto_limpo.split()[0] if texto_limpo.split() else ""
+
+    if primeira in ["0", "menu", "início", "inicio", "voltar"]:
         menu_principal(number)
         return
 
-    if any(p in texto_limpo for p in ["oi", "ola", "oie", "oii", "opa", "olá", "hello", "bom dia", "boa tarde", "boa noite", "tudo bem"]):
+    if primeira in ["oi", "ola", "olá", "oie", "oii", "opa", "hello", "bom", "boa", "tudo"]:
         menu_principal(number)
         return
         
