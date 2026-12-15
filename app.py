@@ -474,14 +474,14 @@ def responder(msg_text, number):
         else:
             resposta_ia(number, msg_text, urgente=fora_expediente)
     elif estado == "outros":
-        if texto == "2":
-            # Cliente escolheu Técnico
-            estado_cliente[number] = {"estado": "outros_tecnico", "time": time.time()}
-            transferir_para_equipe(number, msg_text, "TÉCNICO")
-        elif texto == "1":
+        if texto == "1":
             # Cliente escolheu Gerência
             estado_cliente[number] = {"estado": "outros_gerencia", "time": time.time()}
             transferir_para_equipe(number, msg_text, "GERÊNCIA")
+        elif texto == "2":
+            # Cliente escolheu Técnico
+            estado_cliente[number] = {"estado": "outros_tecnico", "time": time.time()}
+            transferir_para_equipe(number, msg_text, "TÉCNICO")
         else:
             resposta_ia(number, msg_text, urgente=fora_expediente)
     else:
