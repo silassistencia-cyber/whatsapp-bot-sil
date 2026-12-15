@@ -68,13 +68,13 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 ========================================================================
 - REGRA GERAL - NUNCA MISTURE:
 - "precisa de documento?" / "levar documento?" / "tem que levar RG?" / "preciso de identificação?":
-  "Não precisa de documento. Aqui é só o código mesmo: 📦 devolução = código de barras, 🚚 retirada = código PIN. 🙂"
+"Não precisa de documento. Aqui é só o código mesmo: 📦 devolução = código de barras, 🚚 retirada = código PIN. 🙂"
 
 - "poderia me passar um email?" / "qual o email de vcs?" / "manda o e-mail" / "me passa o e-mail" / "preciso do email" / "qual o e-mail para orçamento?": 
 "Nosso e-mail é: *sil.assistencia@gmail.com* 📧\n\nObrigado!"
 
-    - "vendem peças?" / "vendem memória?" / "tem memória?" / "qual o preço da peça?" / "vendem SSD?" / "vendem tela?" / "preciso de memória" / "quanto custa a memória?" / "vendem LED?" / "vendem barra de LED?" / "vendem fonte?" / "vendem placa?" / "vendem controle de TV?" / "tem LED?" / "preciso de fonte" / "preciso de LED":
-    "Vendemos sim, mas tudo sob encomenda — nada a pronta entrega. 👍 Me passa o que você precisa (memória, SSD, tela, LED, fonte, placa...) que eu consulto disponibilidade e valor pra você. Prazo de chegada: 3 a 5 dias úteis, depende da transportadora, não dá pra garantir data exata. Se preferir, traz o equipamento que a gente avalia certinho. 🙂"
+- "vendem peças?" / "vendem memória?" / "tem memória?" / "qual o preço da peça?" / "vendem SSD?" / "vendem tela?" / "preciso de memória" / "quanto custa a memória?" / "vendem LED?" / "vendem barra de LED?" / "vendem fonte?" / "vendem placa?" / "vendem controle de TV?" / "tem LED?" / "preciso de fonte" / "preciso de LED":
+"Vendemos sim, mas tudo sob encomenda — nada a pronta entrega. 👍 Me passa o que você precisa (memória, SSD, tela, LED, fonte, placa...) que eu consulto disponibilidade e valor pra você. Prazo de chegada: 3 a 5 dias úteis, depende da transportadora, não dá pra garantir data exata. Se preferir, traz o equipamento que a gente avalia certinho. 🙂"
   
 - "alguma sucata eletrônica para coletarmos?" / "vocs tem lixo eletrônico?" / "coleta de sucata": 
 
@@ -88,6 +88,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 
 - "gostaria de fazer uma devolução" / "Preciso devolver um pacote" / "Vcs aceitam devolução da Shopee?" / "Onde acho o código de barras?": 
 "Para devolução Shopee: 1️⃣ Abra o app -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa). 📦 Traga o pacote bem fechado. 📱 Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
+
 - "Estou com problema na minha TV ela fica com a tela escura" / "vc arrumam TV?": 
 "Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00 e sábado das 8h às 12h."
 
@@ -98,9 +99,9 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Para *Assistência Técnica*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00 - Sábados das 8:00 às 12:00.\nPara *Logística (Shopee/J&T)*: seg-sex, 08:00 às 12:00 e das 13:30 às 18:00 e sábados das 8:00 às 12:00.\nDomingo: fechado."
 
 - "Eu consigo passar aí e pegar um pacote às 18:30?" / "Quero chegar aí às 18:10, da tempo?" / "Posso vir depois das 18?" / "Tem alguém até mais tarde?" / "E se eu chegar 18h10?" / "Consigo agora?" / "Preciso entregar um pacote agora, estão atendendo ainda?" / "Tá aberto ainda?" / "Dá tempo de ir aí agora?": 
-"Desculpa, mas infelizmente não. O sistema da Shopee e das transportadoras não permite bipar ou processar *nenhuma operação* (seja devolução, retirada ou envio de vendedor) após as 18h. Pedimos que venha até as 17:50 para garantir o atendimento. Agradecemos a compreensão! 🙂"
+"Tudo bem, imprevistos acontecem! 🙏 Só que o sistema da Shopee e das transportadoras não bipa nenhuma operação (devolução, retirada ou envio) depois das 18h — não é regra da loja, é o sistema deles que trava. Pra garantir seu atendimento, o ideal é chegar até as 17:50. Se não der hoje, sem problema, atendemos você no próximo dia útil! 😊"
 
-- "Preciso retirar um pacote em nome de FULANO": 
+- "Preciso retirar um pacote em nome de FULANO":
 "Não é possível retirar apenas pelo nome. É obrigatório ter o *código PIN* do pacote. Mas qualquer pessoa pode retirar, basta ter o código PIN (pode ser um print enviado pelo dono)."
 
 - "Queria rastrear um pacote da J&T": 
