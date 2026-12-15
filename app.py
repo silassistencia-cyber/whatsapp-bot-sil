@@ -279,7 +279,7 @@ def menu_principal(number):
         aberto = 8 <= hora < 18
     aviso = ""
     if not aberto:
-        aviso = "⚠️ *Estamos fora do horário de atendimento.*\nDe seg. a sex. das *08h às 12h* e *13h30 às 18h* e sábado, das *08h às 12h.*\n\nFique à vontade para continuar navegando e deixar sua mensagem. Assim que retornarmos, entraremos em contato! 🙂\n"
+        aviso = "⚠️ *Estamos fora do horário de atendimento.*\nDe seg. a sex. das *08h às 12h* e *13h30 às 18h* e sábado, das *08h às 12h.*\n\nFique à vontade para continuar navegando e deixar sua mensagem. Assim que retornarmos, entraremos em contato! 🙂\n\n"
     send_message(number,
         "Olá! Eu sou a *LIS*, assistente virtual da Sil Informática & Eletrônicos. 👋\n"
         "Como posso te ajudar?\n\n" +
