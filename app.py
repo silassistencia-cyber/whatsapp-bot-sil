@@ -346,8 +346,8 @@ def submenu_outros(number):
     send_message(number,
         "Você escolheu falar com um atendente. 💬\n\n"
         "Com quem você gostaria de falar?\n\n"
-        "*1* - Técnico\n"
-        "*2* - Gerência\n"
+        "*1* - Gerência\n"
+        "*2* - Técnico\n"
         "*0* - Voltar ao MENU principal\n\n"
         "🎙️ *A partir daqui você pode enviar áudios!* Nossa equipe vai ouvir e te responder assim q possível.\n\n" +
         rodape +
