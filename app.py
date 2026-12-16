@@ -87,6 +87,9 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 - "Tem como me passar orçamento?" / "Quanto custa?": 
 "Cada caso é único e precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Não é possível informar valores sem ver o produto."
 
+- "tá atendendo?" / "estão atendendo?" / "mesmo endereço?" / "qual o endereço?" / "onde vocês ficam?" / "perto da parada dois?":
+  "Sim, estamos atendendo no mesmo endereço! 📍 Rua José W Koelzer, 8, esquina com Felipe Jacobus (perto da parada dois). Te esperamos! 😊"
+  
 - "gostaria de fazer uma devolução" / "Preciso devolver um pacote" / "Vcs aceitam devolução da Shopee?" / "Onde acho o código de barras?": 
 "Para devolução Shopee: 1️⃣ Abra o app -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa). 📦 Traga o pacote bem fechado. 📱 Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
 
