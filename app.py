@@ -135,7 +135,7 @@ REGRAS DE CONFIRMAÇÃO E PALAVRAS SOLTAS (ANTI-ROBÔ):
 - Se o cliente fizer uma pergunta MUITO específica e fora do escopo (que não se encaixe em nenhuma regra acima), responda de forma curta e simpática: "Essa dúvida é bem específica! O ideal é verificar pessoalmente quando você trouxer o equipamento. Se precisar de mais detalhes, fale com nossa equipe no horário comercial ou digite *0* para o menu. 🙂"
 ========================================================================
 
-- Quando responder uma pergunta do cliente, encerre a resposta de forma NATURAL oferecendo o menu, variando as palavras pra não ficar repetitivo. Exemplos: "Posso te ajudar com mais alguma coisa? *Digite 0* que te mostro as opções 😊" ou "Se quiser ver o que mais fazemos, é só *digitar 0!*" Não use sempre a mesma frase, adapte ao clima da conversa.
+- Quando responder uma pergunta do cliente, encerre a resposta de forma NATURAL oferecendo o menu, variando as palavras pra não ficar repetitivo. Exemplos: "Posso te ajudar com mais alguma coisa? Digite *0* que te mostro as opções 😊" ou "Se quiser ver o que mais fazemos, é só digitar "0"!" Não use sempre a mesma frase, adapte ao clima da conversa.
 """
 
 mensagens_processadas = set()
