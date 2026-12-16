@@ -252,6 +252,7 @@ def consultar_ia(pergunta):
 
 def resposta_ia(number, pergunta, urgente=False):
     resp = consultar_ia(pergunta)
+    print(f"[DEBUG] resp={repr(resp)}")
     if resp:
         if urgente and "vou consultar a equipe" in resp.lower():
             transferir_para_equipe(number, pergunta, "TÉCNICO", urgente=True)
