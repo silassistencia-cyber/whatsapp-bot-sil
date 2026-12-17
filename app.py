@@ -589,7 +589,7 @@ def buscar_novas_mensagens():
                                 "👉 *Responda com o número da opção desejada.*"
                             )
             else:
-                if conversation.lower() in ["técnico", "tecnico"]:
+                if "técnico" in conversation.lower() or "tecnico" in conversation.lower():
                     if esta_aberto():
                         send_message(number,
                             "Beleza! Vou te passar pro técnico agora. 😊\n\n"
