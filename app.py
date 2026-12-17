@@ -117,6 +117,9 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 - "Qual é o endereço?": 
 " 📍 *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho).\nFuncionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂."
 
+- "Pode me passar o endereço?": 
+" 📍 *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho).\nFuncionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂."
+
 - "Vc compram TV, celular e notebook usado?": 
 "Não trabalhamos com compra de equipamentos usados. Somos assistência técnica especializada em reparo e manutenção."
 
