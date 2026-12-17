@@ -588,27 +588,30 @@ def buscar_novas_mensagens():
                                 "*4* - Falar com atendente\n\n"
                                 "👉 *Responda com o número da opção desejada.*"
                             )
-            else:
-                if "técnico" in conversation.lower() or "tecnico" in conversation.lower():
-                    if esta_aberto():
-                        send_message(number,
-                            "Beleza! Vou te passar pro técnico agora. 😊\n\n"
-                            "Aguarde, ele vai te responder em breve."
-                        )
                     else:
-                        send_message(number,
-                            "Beleza! Vou te passar pro técnico. 😊\n\n"
-                            "🌙 Agora estamos fora do horário, mas ele te responde assim que abrirmos amanhã."
-                        )
-                    send_message(NUMERO_TECNICO,
-                        f"🔧 *CLIENTE SOLICITOU TÉCNICO DIRETO*\n\n"
-                        f"Cliente: {number}\n"
-                        f"Mensagem: {conversation}\n\n"
-                        f"Por favor, responda no chat."
-                    )
-                    print(f"[ATALHO TÉCNICO] {number} transferido direto")
-                    continue        
-                    responder(conversation, number)                 
+                        # ATALHO DIRETO: cliente digita "técnico" e cai direto
+                        if "técnico" in conversation.lower() or "tecnico" in conversation.lower():
+                            if esta_aberto():
+                                send_message(number,
+                                    "Beleza! Vou te passar pro técnico agora. 😊\n\n"
+                                    "Aguarde, ele vai te responder em breve."
+                                )
+                            else:
+                                send_message(number,
+                                    "Beleza! Vou te passar pro técnico. 😊\n\n"
+                                    "🌙 Agora estamos fora do horário, mas ele te responde assim que abrirmos amanhã."
+                                )
+                            send_message(NUMERO_TECNICO,
+                                f"🔧 *CLIENTE SOLICITOU TÉCNICO DIRETO*\n\n"
+                                f"Cliente: {number}\n"
+                                f"Mensagem: {conversation}\n\n"
+                                f"Por favor, responda no chat."
+                            )
+                            print(f"[ATALHO TÉCNICO] {number} transferido direto")
+                            mensagens_processadas.add(msg_id)
+                            continue
+                        else:
+                            responder(conversation, number)
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
