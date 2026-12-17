@@ -100,7 +100,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Se a tela fica escura mas o som funciona, geralmente é backlight ou placa — reparo que compensa sim! 📺 Precisa avaliação presencial pra confirmar. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00 e sábado das 8h às 12h."
 
 - "Quebrou a tela da TV" / "TV com tela trincada":
-"⚠️ Se a tela estiver trincada/quebrada, o reparo geralmente não compensa (o painel custa quase o valor de uma TV nova).\n\nTraga pra diagnóstico e orçamento sem compromisso!\n🕐 Seg-sex: 08h às 12h e 13h30 às 18h | Sáb: 08h às 12h."
+"⚠️ Se a tela estiver trincada/quebrada, o reparo geralmente não compensa (o painel custa quase o valor de uma TV nova).\n\nMas se quiser, posso te passar pro técnico pra trocar uma ideia — talvez a gente consiga aproveitar alguma coisa. 📺\n\nSe quiser falar com ele, digite *TÉCNICO*.\n🕐 Seg-sex: 08h às 12h e 13h30 às 18h | Sáb: 08h às 12h."
 
 - "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
 "Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h e sábado das 8h às 12h."
@@ -588,8 +588,22 @@ def buscar_novas_mensagens():
                                 "*4* - Falar com atendente\n\n"
                                 "👉 *Responda com o número da opção desejada.*"
                             )
-                    else:
-                        responder(conversation, number)
+            else:
+                # ATALHO DIRETO: cliente digita "técnico" e cai direto
+                if conversation.lower() in ["técnico", "tecnico"]:
+                    send_message(number,                       
+                        "Beleza! Vou te passar pro técnico agora. 😊\n\n"
+                        "Aguarde, ele vai te responder em breve."
+                    )
+                    send_message(NUMERO_TECNICO,                
+                        f"🔧 *CLIENTE SOLICITOU TÉCNICO DIRETO*\n\n"
+                        f"Cliente: {number}\n"
+                        f"Mensagem: {conversation}\n\n"
+                        f"Por favor, responda no chat."
+                    )
+                    print(f"[ATALHO TÉCNICO] {number} transferido direto")  
+                    continue                                    
+                    responder(conversation, number)                 
     except Exception as e:
         print(f"[ERRO POLLING] {e}")
 
