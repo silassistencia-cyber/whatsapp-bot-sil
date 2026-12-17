@@ -508,7 +508,7 @@ def buscar_novas_mensagens():
     data = {"where": {}, "limit": 20}
     try:
         response = requests.post(url, json=data, headers=headers, timeout=10)
-        resultado = response.json()
+        resultado = response.json() or {}
         mensagens = (resultado.get("messages") or {}).get("records", [])
         agora = time.time()
         numero_loja = "555195188818"
