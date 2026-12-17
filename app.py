@@ -114,7 +114,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 - "Pode me enviar a localização de vcs?": 
 " Funcionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂. 📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Próximo a *PARADA 2.*"
 
-- "Qual é o endereço?" / "Qual endereços de vcs?" / "Endereço?": 
+- "Qual é o endereço?" / "Qual endereço de vcs?" / "Endereço?": 
 " 📍 *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Próximo a *PARADA 2.*\nFuncionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂."
 
 - "Pode me passar o endereço?" / "Me passa o endereço por favor?": 
