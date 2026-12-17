@@ -115,7 +115,7 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 " Funcionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂. 📍 Nossa localização: *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho)."
 
 - "Qual é o endereço?": 
-" 📍 *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho). Funcionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂."
+" 📍 *Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS* (esquina com a Felipe Jacobus Filho).\nFuncionamos de segunda a sexta, das 08:00 às 18:00. Te esperamos! 🙂."
 
 - "Vc compram TV, celular e notebook usado?": 
 "Não trabalhamos com compra de equipamentos usados. Somos assistência técnica especializada em reparo e manutenção."
@@ -506,7 +506,7 @@ def buscar_novas_mensagens():
     try:
         response = requests.post(url, json=data, headers=headers, timeout=10)
         resultado = response.json()
-        mensagens = resultado.get("messages", {}).get("records", [])
+        mensagens = (resultado.get("messages") or {}).get("records", [])
         agora = time.time()
         numero_loja = "555195188818"
 
