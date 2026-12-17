@@ -93,8 +93,14 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 - "gostaria de fazer uma devolução" / "Preciso devolver um pacote" / "Vcs aceitam devolução da Shopee?" / "Onde acho o código de barras?": 
 "Para devolução Shopee: 1️⃣ Abra o app -> 2️⃣ Toque em 'Eu' -> 3️⃣ 'Minhas Compras' -> 4️⃣ Ache o pedido -> 5️⃣ 'Devolver/Trocar'. O código de barras aparece na tela (NÃO está na caixa). 📦 Traga o pacote bem fechado. 📱 Apresente o código (pode ser print). ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h."
 
-- "Estou com problema na minha TV ela fica com a tela escura" / "vc arrumam TV?": 
+- "Estou com problema na minha TV ela fica com a tela escura" / "vcs arrumam TV?": 
 "Sim, trabalhamos com reparo de TVs! Mas cada caso precisa de avaliação presencial. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00 e sábado das 8h às 12h."
+
+- "Minha TV está com tela escura":
+"Se a tela fica escura mas o som funciona, geralmente é backlight ou placa — reparo que compensa sim! 📺 Precisa avaliação presencial pra confirmar. Traga seu equipamento para diagnóstico e orçamento. Nosso horário: seg-sex, 08h às 12h e das 13:30 às 18:00 e sábado das 8h às 12h."
+
+- "Quebrou a tela da TV" / "TV com tela trincada":
+"⚠️ Se a tela estiver trincada/quebrada, o reparo geralmente não compensa (o painel custa quase o valor de uma TV nova).\n\nTraga pra diagnóstico e orçamento sem compromisso!\n🕐 Seg-sex: 08h às 12h e 13h30 às 18h | Sáb: 08h às 12h."
 
 - "Preciso fazer uma retirada da Shopee" / "Eu tenho um pedido pra retirar": 
 "Para retirar seu pacote Shopee, você precisa do *código PIN* (6 dígitos). Traga o código e um documento com foto. ⚠️ Horário: seg-sex, 08h às 12h e 13:30h às 18h e sábado das 8h às 12h."
