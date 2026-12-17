@@ -514,7 +514,7 @@ def buscar_novas_mensagens():
         numero_loja = "555195188818"
 
         for msg in mensagens:
-            msg_id = msg.get("key", {}).get("id") or msg.get("id")
+            msg_id = (msg.get("key") or {}).get("id") or msg.get("id")
             key = msg.get("key") or {}
             from_me = key.get("fromMe", False)
             msg_type = msg.get("messageType", "")
