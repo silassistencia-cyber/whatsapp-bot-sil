@@ -515,7 +515,7 @@ def buscar_novas_mensagens():
 
         for msg in mensagens:
             msg_id = msg.get("key", {}).get("id") or msg.get("id")
-            key = msg.get("key", {})
+            key = msg.get("key") or {}
             from_me = key.get("fromMe", False)
             msg_type = msg.get("messageType", "")
             message = msg.get("message", {})
