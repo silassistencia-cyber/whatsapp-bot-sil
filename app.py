@@ -599,7 +599,7 @@ def buscar_novas_mensagens():
                             else:
                                 send_message(number,
                                     "Beleza! Vou te passar pro técnico. 😊\n\n"
-                                    "🌙 Agora estamos fora do horário, mas ele te responde assim que abrirmos amanhã."
+                                    "🌙 No momento estamos fora do horário. Pode deixar o recado, que o técnico te chama assim que possível, ok?"
                                 )
                             send_message(NUMERO_TECNICO,
                                 f"🔧 *CLIENTE SOLICITOU TÉCNICO DIRETO*\n\n"
