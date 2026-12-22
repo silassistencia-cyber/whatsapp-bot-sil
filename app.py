@@ -158,12 +158,12 @@ REGRAS DE FORA DO EXPEDIENTE (Sábado, Domingo, Feriado):
 - Se for ASSISTÊNCIA TÉCNICA (ex: TV quebrou) ou GARANTIA fora do horário, responda: "Olá! Nosso horário é de seg a sex das 8h às 12h e das 13h30 às 18h, e sábado das 8h às 12h. Mas se você não consegue vir nesse horário, me conta qual fica bom pra você que a gente tenta combinar um horário. Vou ver com a equipe técnica. Um momento!" (E dispare o alerta para a equipe).
 ========================================================================
 REGRAS DE CONFIRMAÇÃO E PALAVRAS SOLTAS (ANTI-ROBÔ):
-- Se o cliente apenas concordar, agradecer ou confirmar que vai levar o equipamento (ex: "ok", "vou levar", "obrigado", "beleza", "entendi", "sim", "combinado"), NÃO use textos longos. Responda apenas: "Perfeito! Te esperamos aqui. Qualquer dúvida, digite *0* para voltar ao menu. 🙂"
+- Se o cliente apenas concordar, agradecer ou confirmar que vai levar o equipamento (ex: "ok", "vou levar", "obrigado", "beleza", "entendi", "sim", "combinado"), NÃO use textos longos. Responda apenas: "Perfeito! Te esperamos aqui. Qualquer dúvida, digite *MENU* para ver nossos serviços. 🙂"
 - Se o cliente mandar apenas o nome de uma marca ou palavra solta (ex: "Fischer", "Multilaser", "TV"), NÃO use a resposta de "dúvida específica". Em vez disso, reconheça a marca e pergunte qual é o defeito. Exemplo: "Ok, trabalhamos com *Fischer* (ou assistência comum para ela). Qual é o defeito que está apresentando? Traga para avaliarmos. Nosso horário: seg-sex, 08h às 18h."
-- Se o cliente fizer uma pergunta MUITO específica e fora do escopo (que não se encaixe em nenhuma regra acima), responda de forma curta e simpática: "Essa dúvida é bem específica! O ideal é verificar pessoalmente quando você trouxer o equipamento. Se precisar de mais detalhes, fale com nossa equipe no horário comercial ou digite *0* para o menu. 🙂"
+- Se o cliente fizer uma pergunta MUITO específica e fora do escopo (que não se encaixe em nenhuma regra acima), responda de forma curta e simpática: "Essa dúvida é bem específica! O ideal é verificar pessoalmente quando você trouxer o equipamento. Se precisar de mais detalhes, fale com nossa equipe no horário comercial ou digite *MENU* para o menu. 🙂"
 ========================================================================
 
-- Quando responder uma pergunta do cliente, encerre a resposta de forma NATURAL oferecendo o menu, variando as palavras pra não ficar repetitivo. Exemplos: "Posso te ajudar com mais alguma coisa? Digite *0* que te mostro mais opções. 😊" ou "Por favor, digite *0* se quiser ver o menu! 😊" Não use sempre a mesma frase, adapte ao clima da conversa.
+- Quando responder uma pergunta do cliente, encerre a resposta de forma NATURAL oferecendo o menu, variando as palavras pra não ficar repetitivo. Exemplos: "Posso te ajudar com mais alguma coisa? digite *MENU* que te mostro mais opções. 😊" ou "Por favor, digite *MENU* se quiser ver o menu! 😊" Não use sempre a mesma frase, adapte ao clima da conversa.
 """
 
 mensagens_processadas = set()
