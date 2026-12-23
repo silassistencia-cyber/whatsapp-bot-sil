@@ -32,6 +32,8 @@ FERIADOS_FIXOS = {"01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11",
 FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"}
 
 FUSO_BRASILIA = timezone(timedelta(hours=-3))
+# AVISO TEMPORÁRIO (Pra desligar depois, só deixa as aspas vazias: "")
+AVISO_TEMPORARIO = "⚠️ *AVISO:* Amanhã (24/12, véspera de Natal) nosso horário será reduzido, funcionando só até às 16:00. No dia 25/12 (Natal) estamos FECHADOS. 🎄"
 
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
 
@@ -270,9 +272,15 @@ def consultar_ia(pergunta):
         return None
     contexto_temporal = obter_contexto_temporal()
     pergunta_completa = f"{contexto_temporal}\n\nPergunta do cliente: {pergunta}"
+    
+    # Injeta o aviso temporário no prompt se ele existir
+    prompt_final = SYSTEM_PROMPT
+    if AVISO_TEMPORARIO:
+        prompt_final += f"\n\n[AVISO TEMPORÁRIO OBRIGATÓRIO]: Você DEVE incluir no final da sua resposta o seguinte aviso: {AVISO_TEMPORARIO}"
+
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": prompt_final}]},
         "contents": [{"role": "user", "parts": [{"text": pergunta_completa}]}]
     }
     try:
@@ -438,6 +446,9 @@ def responder(msg_text, number):
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
+    # Véspera de Natal: fecha às 16h
+    if data_str == "24/12":
+        return 8 <= hora < 16
     fora_expediente = dia_semana in ["Saturday", "Sunday"] or eh_feriado
 
     if estado == "inicio":
