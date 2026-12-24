@@ -198,19 +198,19 @@ def obter_contexto_temporal():
             return f"[CONTEXTO ATUAL]: Hoje é sábado, {data_str}, mas AGORA está fora do horário (no sábado abrimos só das 08:00 às 12:00). Use o recado humano de fora do horário."
     elif dia_pt == "domingo":
         return f"[CONTEXTO ATUAL]: Hoje é domingo, {data_str}. A loja está FECHADA. Use o recado humano de fora do horário."
-        else:
-        # Véspera de Natal (24/12): horário reduzido até 16h
+        
+           else:
         if data_str == "24/12":
             if 8 <= hora < 16:
                 return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA, mas com HORÁRIO REDUZIDO até 16:00 (véspera de Natal)."
-        else:
-                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL, mas AGORA está fora do horário (véspera de Natal, fechamos às 16:00). Use o recado humano de fora do horário."                  
+            else:
+                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL, mas AGORA está fora do horário (véspera de Natal, fechamos às 16:00). Use o recado humano de fora do horário."
         else:
             if 8 <= hora < 18:
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
-        else:
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, dia útil, mas AGORA está fora do horário (abrimos das 08:00 às 18:00). Use o recado humano de fora do horário."
-
+                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
+            else:
+                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, dia útil, mas AGORA está fora do horário (abrimos das 08:00 às 18:00). Use o recado humano de fora do horário."
+                
 def esta_no_horario_comercial(agora):
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
