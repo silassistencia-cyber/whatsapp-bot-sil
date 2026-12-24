@@ -32,8 +32,7 @@ FERIADOS_FIXOS = {"01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11",
 FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"}
 
 FUSO_BRASILIA = timezone(timedelta(hours=-3))
-# AVISO TEMPORÁRIO (Pra desligar depois, só deixa as aspas vazias: "")
-AVISO_TEMPORARIO = "⚠️ *AVISO:* HOJE (24/12, véspera de Natal) nosso horário é reduzido, funcionando só até às 16:00. Amanhã (25/12, Natal) estamos FECHADOS. 🎄"
+
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
 
 REGRAS DE OURO:
@@ -198,19 +197,12 @@ def obter_contexto_temporal():
             return f"[CONTEXTO ATUAL]: Hoje é sábado, {data_str}, mas AGORA está fora do horário (no sábado abrimos só das 08:00 às 12:00). Use o recado humano de fora do horário."
     elif dia_pt == "domingo":
         return f"[CONTEXTO ATUAL]: Hoje é domingo, {data_str}. A loja está FECHADA. Use o recado humano de fora do horário."
-        
     else:
-        if data_str == "24/12":
-            if 8 <= hora < 16:
-                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA, mas com HORÁRIO REDUZIDO até 16:00 (véspera de Natal)."
-            else:
-                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL, mas AGORA está fora do horário (véspera de Natal, fechamos às 16:00). Use o recado humano de fora do horário."
+        if 8 <= hora < 18:
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
         else:
-            if 8 <= hora < 18:
-                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
-            else:
-                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, dia útil, mas AGORA está fora do horário (abrimos das 08:00 às 18:00). Use o recado humano de fora do horário."
-                
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, dia útil, mas AGORA está fora do horário (abrimos das 08:00 às 18:00). Use o recado humano de fora do horário."
+
 def esta_no_horario_comercial(agora):
     dia_semana = agora.strftime("%A")
     if dia_semana in ["Saturday", "Sunday"]:
@@ -278,15 +270,9 @@ def consultar_ia(pergunta):
         return None
     contexto_temporal = obter_contexto_temporal()
     pergunta_completa = f"{contexto_temporal}\n\nPergunta do cliente: {pergunta}"
-    
-    # Injeta o aviso temporário no prompt se ele existir
-    prompt_final = SYSTEM_PROMPT
-    if AVISO_TEMPORARIO:
-        prompt_final += f"\n\n[AVISO TEMPORÁRIO OBRIGATÓRIO]: Você DEVE incluir no final da sua resposta o seguinte aviso: {AVISO_TEMPORARIO}"
-
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
-        "systemInstruction": {"parts": [{"text": prompt_final}]},
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": pergunta_completa}]}]
     }
     try:
@@ -452,9 +438,6 @@ def responder(msg_text, number):
     dia_semana = agora.strftime("%A")
     data_str = agora.strftime("%d/%m")
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
-    # Véspera de Natal: fecha às 16h
-    if data_str == "24/12":
-        return 8 <= hora < 16
     fora_expediente = dia_semana in ["Saturday", "Sunday"] or eh_feriado
 
     if estado == "inicio":
