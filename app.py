@@ -189,12 +189,12 @@ def obter_contexto_temporal():
     dia_pt = dias_pt.get(dia_semana, dia_semana)
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
     
-  # # VÉSPERA DE ANO NOVO: reduzido até 16h
-  # if data_str == "24/12":
-  #     if 8 <= hora < 16:
-  #         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO. A loja está ABERTA AGORA, mas com HORÁRIO REDUZIDO até 16:00."
-  #     else:
-  #         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO, mas AGORA está fora do horário (fechamos às 16:00). Use o recado humano de fora do horário."
+    # VÉSPERA DE ANO NOVO: reduzido até 16h
+    if data_str == "24/12":
+        if 8 <= hora < 16:
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO. A loja está ABERTA AGORA, mas com HORÁRIO REDUZIDO até 16:00."
+        else:
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO, mas AGORA está fora do horário (fechamos às 16:00). Use o recado humano de fora do horário."
     if eh_feriado:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA. Use o recado humano de fora do horário."
     elif dia_pt == "sábado":
