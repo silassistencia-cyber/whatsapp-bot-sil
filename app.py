@@ -33,8 +33,7 @@ FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"}
 
 FUSO_BRASILIA = timezone(timedelta(hours=-3))
 # AVISO TEMPORÁRIO (Pra desligar depois, só deixa as aspas vazias: "")
-AVISO_TEMPORARIO = "⚠️ *AVISO:* Amanhã (24/12, véspera de Natal) nosso horário será reduzido, funcionando só até às 16:00. No dia 25/12 (Natal) estamos FECHADOS. 🎄"
-
+AVISO_TEMPORARIO = "⚠️ *AVISO:* HOJE (24/12, véspera de Natal) nosso horário é reduzido, funcionando só até às 16:00. Amanhã (25/12, Natal) estamos FECHADOS. 🎄"
 SYSTEM_PROMPT = """Você é o assistente virtual PRINCIPAL da Sil Informática & Eletrônicos. Você É a resposta para o cliente. Resolva você mesma 99% das situações.
 
 REGRAS DE OURO:
