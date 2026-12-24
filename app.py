@@ -199,6 +199,14 @@ def obter_contexto_temporal():
     elif dia_pt == "domingo":
         return f"[CONTEXTO ATUAL]: Hoje é domingo, {data_str}. A loja está FECHADA. Use o recado humano de fora do horário."
     else:
+        # Véspera de Natal (24/12): horário reduzido até 16h
+        if data_str == "24/12":
+            if 8 <= hora < 16:
+                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA, mas com HORÁRIO REDUZIDO até 16:00 (véspera de Natal)."
+            else:
+                return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL, mas AGORA está fora do horário (véspera de Natal, fechamos às 16:00). Use o recado humano de fora do horário."
+        elif 8 <= hora < 18:
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
         if 8 <= hora < 18:
             return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, DIA ÚTIL. A loja está ABERTA AGORA."
         else:
