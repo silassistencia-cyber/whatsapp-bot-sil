@@ -417,6 +417,10 @@ def extrair_texto(msg_type, message, msg_id=""):
     return ""
 
 def responder(msg_text, number):
+    # BLOQUEIO FERIADÃO 26/12
+    if datetime.now(FUSO_BRASILIA).strftime("%d/%m") == "26/12":
+        send_message(number, "Olá! Hoje (26/12) é feriado de NATAL, estamos com a loja FECHADA. Retornamos na segunda-feira (28/12) a partir das 8:00. Obrigado! 🎄")
+        return
     texto = msg_text.lower().strip()
     if eh_contato_seguradora(number, texto):
         alertar_gerencia_seguradora(number, msg_text)
