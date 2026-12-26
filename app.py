@@ -416,14 +416,14 @@ def extrair_texto(msg_type, message, msg_id=""):
         return f"[AUDIO:{msg_id}]"
     return ""
 
-def responder(msg_text, number):
-    # BLOQUEIO FERIADÃO 26/12 (1a msg avisa, seguintes confirmam recado)
+# BLOQUEIO FERIADÃO 26/12 (1a msg avisa, seguintes confirmam recado)
+def responder(msg_text, number):    
     if datetime.now(FUSO_BRASILIA).strftime("%d/%m") == "26/12":
         if estado_cliente.get(number, {}).get("estado") == "feriado_recado":
             send_message(number, "✅ Recado anotado! Retornamos na segunda (28/12) às 8:00. Obrigado! 🎄")
             return
         estado_cliente[number] = {"estado": "feriado_recado", "time": time.time()}
-        send_message(number, "Olá! Hoje (26/12) a loja está FECHADA. Retornamos na segunda (28/12) às 8:00. Pode deixar seu recado! 🎄")
+        send_message(number, "Olá! Hoje (26/12) a loja está FECHADA. Retornamos na segunda-feira *(28/12)* às *8:00*. Mas se preferir, deixe seu recado. Agradecemos a compreensão! 🎄")
         return
 
     texto = msg_text.lower().strip()
