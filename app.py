@@ -425,9 +425,7 @@ def responder(msg_text, number):
         estado_cliente[number] = {"estado": "feriado_recado", "time": time.time()}
         send_message(number, "Olá, tudo bem? Informamos que *hoje (26/12)* a loja está *FECHADA.* *Retornamos* na segunda-feira *(28/12)* a partir das *8:00.* Pode deixar seu *RECADO* aqui que respondemos assim que possível. Agradecemos a compreensão! 🎄")
         return
-
-    texto = msg_text.lower().strip()
-            
+              
     texto = msg_text.lower().strip()
     if eh_contato_seguradora(number, texto):
         alertar_gerencia_seguradora(number, msg_text)
