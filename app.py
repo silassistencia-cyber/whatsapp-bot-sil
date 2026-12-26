@@ -423,7 +423,7 @@ def responder(msg_text, number):
             send_message(number, "✅ Recado anotado! Retornamos na segunda (28/12) às 8:00. Obrigado! 🎄")
             return
         estado_cliente[number] = {"estado": "feriado_recado", "time": time.time()}
-        send_message(number, "Olá! Hoje (26/12) a loja está FECHADA. Retornamos na segunda-feira *(28/12)* às *8:00*. Mas se preferir, deixe seu recado. Agradecemos a compreensão! 🎄")
+        send_message(number, "Olá! Passando para avisar que *hoje (26/12)* a loja está *FECHADA.* *Retornamos* na segunda-feira *(28/12)* a partir das *8:00.* Pode deixar seu *RECADO* aqui que respondemos assim que possível. Agradecemos a compreensão! 🎄")
         return
 
     texto = msg_text.lower().strip()
