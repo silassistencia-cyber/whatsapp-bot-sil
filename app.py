@@ -191,7 +191,7 @@ def obter_contexto_temporal():
     
     # HORÁRIO PARA FINAL DE ANO: reduzido até 16h
     if data_str == "31/12":
-      if 8 <= hora < 16:
+        if 8 <= hora < 16:
             return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO. A loja está FECHADA. Use o recado humano de fora do horário."
         else:
             return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO, mas AGORA está fora do horário (fechamos às 16:00). Use o recado humano de fora do horário."
