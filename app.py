@@ -417,7 +417,7 @@ def responder(msg_text, number):
     if agora_an.strftime("%d/%m") == "31/12":
         hora_an = agora_an.hour + agora_an.minute / 60
         if 8 <= hora_an < 16:
-            send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* e atendemos em *horário reduzido: até as 16:00.* 🎆 Pode deixar seu *RECADO* que retornamos na *segunda (04/01) às 8:00.*")
+            send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* atendemos em *horário reduzido: das 8h às 12h e das 13h30 até às 16:00.* 🎆 Pode deixar seu *RECADO* que retornamos na *segunda (04/01) às 8:00.*")
         else:
             send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* e a loja está *FECHADA* (fechamos às 16:00). 🎆 *Retornamos* na segunda-feira *(04/01) às 8:00.* Pode deixar seu *RECADO* aqui! 🎄")
         return
