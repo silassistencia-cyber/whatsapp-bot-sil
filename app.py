@@ -412,12 +412,23 @@ def extrair_texto(msg_type, message, msg_id=""):
     return ""
 
 def responder(msg_text, number):
-    # BLOQUEIO ANO NOVO 31/12: reduzido até 16h
+    
+    # BLOQUEIO ANO NOVO 31/12: 1a msg avisa, seguintes confirmam curto
     agora_an = datetime.now(FUSO_BRASILIA)
     if agora_an.strftime("%d/%m") == "31/12":
+        if estado_cliente.get(number, {}).get("estado") == "feriado_recado":
+            texto_curto = msg_text.lower().strip()
+            agradecimentos = ["obrigado", "obrigada", "valeu", "vlw", "ok", "blz", "beleza", "show", "top", "entendi", "combinado", "perfeito", "otimo", "ótimo", "obg", "sim"]
+            if texto_curto in agradecimentos:
+                send_message(number, "Perfeito! 🎆 Se precisar de mais alguma coisa ou quiser falar com alguém, é só digitar *0*. Te esperamos! 🙂")
+            else:
+                send_message(number, "Anotado! 🎆 Retornamos na *segunda (04/01) às 8:00*. Se quiser falar com alguém agora, digite *0*. 🙂")
+            return
+            
+        estado_cliente[number] = {"estado": "feriado_recado", "time": time.time()}
         hora_an = agora_an.hour + agora_an.minute / 60
         if 8 <= hora_an < 16:
-            send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* atendemos em *horário reduzido: das 8h às 12h e das 13h30 até às 16:00.* 🎆 Após esse horário, deixe seu *RECADO* que retornamos na *segunda (04/01) às 8:00.*")
+            send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* e atendemos em *horário reduzido: das 8h às 12h e das 13h30 até às 16:00.* 🎆 Após esse horário, deixe seu *RECADO* que retornamos na *segunda (04/01) às 8:00.*")
         else:
             send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* e a loja está *FECHADA* (fechamos às 16:00). 🎆 *Retornamos* na segunda-feira *(04/01) às 8:00.* Pode deixar seu *RECADO* aqui! 🎄")
         return
