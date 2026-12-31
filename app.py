@@ -51,8 +51,13 @@ Se ele quiser fechar, peça para digitar *TÉCNICO* para falar com o Nelsinho.
 - Use *negrito* com asteriscos (formato WhatsApp).
 - Seja CONCISA mas COMPLETA. Responda APENAS o que o cliente perguntou, sem inventar informações.
 - Só transfira para equipe se o cliente EXPLICITAMENTE pedir ou escolher a opção de menu.
-- - NUNCA invente preço de peças, serviços da loja ou orçamentos de reparo. (O preço do BOT de WhatsApp é fixo e liberado: Setup 10x R$ 49,90 no cartão *sem juros* + Mensalidade R$ 39,90 no *PIX* — pode falar sem medo.)
+- NUNCA invente preço de peças, serviços da loja ou orçamentos de reparo. (O preço do BOT de WhatsApp é fixo e liberado: Setup 10x R$ 49,90 no cartão *sem juros* + Mensalidade R$ 39,90 no *PIX* — pode falar sem medo.)
 - Se o cliente pedir para falar com atendente fora do horário comercial, responda: "Olá! Nosso horário é de *segunda a sexta*, das *08h às 12h e das 13h30 às 18h, e sábado das 08h às 12h*.\n\nNo momento estamos fora do nosso horário de atendimento. 🌙\n\nAgradecemos sua mensagem! Para facilitar o atendimento, se preferir, diga como podemos ajudar. Assim que retornarmos, entraremos em contato!\n\nAgradecemos a compreensão! 🙂"
+
+REGRAS DE HORÁRIO (NUNCA viole):
+- Se o [CONTEXTO ATUAL] disser que a loja está FECHADA ou em horário reduzido, NÃO mostre o menu. Apenas informe o horário e quando abre.
+- Só mostre o menu se o [CONTEXTO ATUAL] disser que a loja está ABERTA.
+
 INFORMAÇÕES DA LOJA:
 - ⏰ *Horário Assistência Técnica:* Segunda a sexta, das 08:00 às 12:00 e das 13:30 às 18:00 e sábado: 08:00 às 12:00. (Fazemos nosso intervalo das 12h às 13h30. Se precisar vir nesse horário, é só combinar com a gente antes!).
 - 📍 *Endereço:* Rua José W. Koelzer, 8 - Senai, Santa Cruz do Sul - RS (esquina com a Felipe Jacobus Filho).
@@ -75,6 +80,7 @@ GARANTIA ESTENDIDA:
 - VENDAS: trabalhamos com vendas SIM, mas tudo sob encomenda — nada a pronta entrega. NUNCA diga que não vendemos peças/componentes. Vale pra informática E eletrônica.
 - NUNCA informe valor/preço de nada. Não invente número, não dê estimativa. Mesmo vendendo sob encomenda, o preço é consultado internamente e informado depois. Se o cliente pedir valor, diga que vai consultar e retorna.
 - Prazo de chegada das peças: 3 a 5 dias úteis, depende da transportadora. Não garanta data exata.
+- NUNCA invente taxa de avaliação, taxa de análise ou taxa de diagnóstico. Avaliação e orçamento são SEMPRE GRATUITOS. O cliente só paga se aprovar o conserto. Se perguntarem de preço, diga: "o valor depende da avaliação presencial, traga o aparelho".
 ========================================================================
 MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perguntar):
 ========================================================================
@@ -89,7 +95,6 @@ MANUAL DE RESPOSTAS EXATAS (Use exatamente estas respostas quando o cliente perg
 "Vendemos sim, mas tudo sob encomenda — nada a pronta entrega. 👍 Me passa o que você precisa (memória, SSD, tela, LED, fonte, placa...) que eu consulto disponibilidade e valor pra você. Prazo de chegada: 3 a 5 dias úteis, depende da transportadora, não dá pra garantir data exata. Se preferir, traz o equipamento que a gente avalia certinho. 🙂"
   
 - "alguma sucata eletrônica para coletarmos?" / "vocs tem lixo eletrônico?" / "coleta de sucata": 
-
 "Olá! No momento não temos nada separado para coleta, mas vamos guardar seu contato e avisar quando tivermos um volume bom de sucata eletrônica. Obrigado pela parceria! ♻️"
 
 - "Entregam encomenda da Shopee hoje?" (ou qualquer pergunta sobre entrega): 
@@ -188,18 +193,7 @@ def obter_contexto_temporal():
     }
     dia_pt = dias_pt.get(dia_semana, dia_semana)
     eh_feriado = data_str in FERIADOS_FIXOS or data_str in FERIADOS_2027
-    
-    # HORÁRIO PARA FINAL DE ANO: reduzido até 16h
-    if data_str == "31/12":
-        if 8 <= hora < 16:
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO. A loja está FECHADA até as 16h. NÃO mostre o menu. Diga apenas que a loja está fechada e que abre às 16h."
-        else:
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO, mas AGORA está fora do horário (fechamos às 16:00). NÃO mostre o menu. Diga apenas que está fechada e que retornamos amanhã."
-        
-    # FERIADÃO (31/12): FECHADO o dia todo
-    # if data_str == "31/12":
-    #         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, FERIADO ANO NOVO. A loja está FECHADA, retornamos na (segunda-feira 28/12) à partir das 8:00. Use o recado humano de fora do horário."
-         
+
     if eh_feriado:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA. Use o recado humano de fora do horário."
     elif dia_pt == "sábado":
@@ -416,17 +410,18 @@ def extrair_texto(msg_type, message, msg_id=""):
     elif msg_type in ["audioMessage", "pttMessage"]:
         return f"[AUDIO:{msg_id}]"
     return ""
+
 def responder(msg_text, number):
-    
-# # BLOQUEIO FERIADÃO 26/12 (1a msg avisa, seguintes confirmam recado)
-#    if datetime.now(FUSO_BRASILIA).strftime("%d/%m") == "26/12":
-#        if estado_cliente.get(number, {}).get("estado") == "feriado_recado":
-#            send_message(number, "✅ Recado anotado! *Retornamos* assim que possível ou na *segunda (28/12) às 8:00.* Obrigado! 🎄")
-#            return
-#        estado_cliente[number] = {"estado": "feriado_recado", "time": time.time()}
-#        send_message(number, "Olá, tudo bem? Informamos que *hoje (26/12)* a loja está *FECHADA.* *Retornamos* na segunda-feira *(28/12)* a partir das *8:00.* Pode deixar seu *RECADO* aqui que respondemos assim que possível. Agradecemos a compreensão! 🎄")
-#        return
-              
+    # BLOQUEIO ANO NOVO 31/12: reduzido até 16h
+    agora_an = datetime.now(FUSO_BRASILIA)
+    if agora_an.strftime("%d/%m") == "31/12":
+        hora_an = agora_an.hour + agora_an.minute / 60
+        if 8 <= hora_an < 16:
+            send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* e atendemos em *horário reduzido: até as 16:00.* 🎆 Pode deixar seu *RECADO* que retornamos na *segunda (04/01) às 8:00.*")
+        else:
+            send_message(number, "Olá! Hoje (31/12) é *véspera de Ano Novo* e a loja está *FECHADA* (fechamos às 16:00). 🎆 *Retornamos* na segunda-feira *(04/01) às 8:00.* Pode deixar seu *RECADO* aqui! 🎄")
+        return
+
     texto = msg_text.lower().strip()
     if eh_contato_seguradora(number, texto):
         alertar_gerencia_seguradora(number, msg_text)
@@ -449,7 +444,6 @@ def responder(msg_text, number):
         menu_principal(number)
         return
         
-    # Agradecimento/confirmação solta sem conversa ativa = bot fica quieto
     agradecimentos = ["obrigado", "obrigada", "valeu", "vlw", "ok", "blz", "beleza", "show", "top", "entendi", "combinado", "perfeito", "otimo", "ótimo", "obg"]
     texto_limpo = texto.strip("!.?.,;: ")
     if texto_limpo in agradecimentos and estado == "inicio":
@@ -534,11 +528,9 @@ def responder(msg_text, number):
             resposta_ia(number, msg_text, urgente=fora_expediente)
     elif estado == "outros":
         if texto == "1":
-            # Cliente escolheu Gerência
             estado_cliente[number] = {"estado": "outros_gerencia", "time": time.time()}
             transferir_para_equipe(number, msg_text, "GERÊNCIA")
         elif texto == "2":
-            # Cliente escolheu Técnico
             estado_cliente[number] = {"estado": "outros_tecnico", "time": time.time()}
             transferir_para_equipe(number, msg_text, "TÉCNICO")
         else:
@@ -581,8 +573,6 @@ def buscar_novas_mensagens():
             if number == numero_loja:
                 continue
 
-            # MODO HUMANO: Se o Sil (humano) mandou mensagem, o bot dorme por 15 minutos.
-            # Se ele mandar outra, o tempo reinicia (fica dormindo enquanto ele conversa).
             if from_me and msg_type in ["conversation", "extendedTextMessage", "audioMessage", "pttMessage"] and (agora - ts) < 120:
                 pausado_ate[number] = agora + 900
                 print(f"[MODO HUMANO] Sil digitou. Bot pausado para {number} por 15 min.")
@@ -631,7 +621,6 @@ def buscar_novas_mensagens():
                                 "👉 *Responda com o número da opção desejada.*"
                             )
                     else:
-                        # ATALHO DIRETO: cliente digita "técnico" e cai direto
                         if "técnico" in conversation.lower() or "tecnico" in conversation.lower():
                             if esta_aberto():
                                 send_message(number,
