@@ -192,12 +192,12 @@ def obter_contexto_temporal():
     # HORÁRIO PARA FINAL DE ANO: reduzido até 16h
     if data_str == "31/12":
         if 8 <= hora < 16:
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO. A loja está FECHADA. Use o recado humano de fora do horário."
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO. A loja está FECHADA até as 16h. NÃO mostre o menu. Diga apenas que a loja está fechada e que abre às 16h."
         else:
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO, mas AGORA está fora do horário (fechamos às 16:00). Use o recado humano de fora do horário."
-    # FERIADÃO (31/12): FECHADO o dia todo
-    if data_str == "26/12":
-            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, FERIADO DE NATAL. A loja está FECHADA, retornamos na (segunda-feira 28/12) à partir das 8:00. Use o recado humano de fora do horário."
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, VÉSPERA DE ANO NOVO, mas AGORA está fora do horário (fechamos às 16:00). NÃO mostre o menu. Diga apenas que está fechada e que retornamos amanhã."
+        # FERIADÃO (31/12): FECHADO o dia todo
+    if data_str == "31/12":
+            return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, FERIADO ANO NOVO. A loja está FECHADA, retornamos na (segunda-feira 28/12) à partir das 8:00. Use o recado humano de fora do horário."
          
     if eh_feriado:
         return f"[CONTEXTO ATUAL]: Hoje é {dia_pt}, {data_str}, e é FERIADO NACIONAL. A loja está FECHADA. Use o recado humano de fora do horário."
