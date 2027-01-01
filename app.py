@@ -415,7 +415,7 @@ def responder(msg_text, number):
     
     # BLOQUEIO ANO NOVO 31/12: 1a msg avisa, seguintes confirmam curto
     agora_an = datetime.now(FUSO_BRASILIA)
-    if agora_an.strftime("%d/%m") == "31/12":
+    if agora_an.strftime("%d/%m") == "00/00":
         if estado_cliente.get(number, {}).get("estado") == "feriado_recado":
             texto_curto = msg_text.lower().strip()
             agradecimentos = ["obrigado", "obrigada", "valeu", "vlw", "ok", "blz", "beleza", "show", "top", "entendi", "combinado", "perfeito", "otimo", "ótimo", "obg", "sim"]
