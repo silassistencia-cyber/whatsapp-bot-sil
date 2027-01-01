@@ -29,7 +29,7 @@ PALAVRAS_SEGURADORA = [
 ultimo_alerta_seguradora = {}
 
 FERIADOS_FIXOS = {"01/01", "21/04", "01/05", "07/09", "12/10", "02/11", "15/11", "25/12"}
-FERIADOS_2027 = {"15/02", "16/02", "26/03", "27/05"}
+FERIADOS_2027 = {"02/01", "15/02", "16/02", "26/03", "27/05"}
 
 FUSO_BRASILIA = timezone(timedelta(hours=-3))
 
